@@ -1,0 +1,9 @@
+{
+  "name": "aiAssistant",
+  "version": "1.0.0",
+  "description": "校闲小栈 AI 云函数（对话+识图）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

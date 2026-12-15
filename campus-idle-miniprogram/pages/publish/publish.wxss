@@ -1,0 +1,69 @@
+.page { min-height: 100vh; }
+.hero {
+  background: linear-gradient(135deg, #409EFF 0%, #6a5cff 55%, #8b5cf6 100%);
+  padding: 40rpx 36rpx 70rpx; border-radius: 0 0 40rpx 40rpx;
+  display: flex; flex-direction: column;
+}
+.hero-title { color: #fff; font-size: 40rpx; font-weight: 700; }
+.hero-sub { color: rgba(255,255,255,.85); font-size: 26rpx; margin-top: 10rpx; }
+.form-card { margin-top: -30rpx; position: relative; z-index: 2; }
+.form-item { margin-bottom: 28rpx; }
+.form-label { display: block; font-size: 28rpx; color: #303133; font-weight: 500; margin-bottom: 14rpx; }
+.required { color: #f56c6c; }
+.form-input {
+  width: 100%; height: 84rpx; padding: 0 24rpx; box-sizing: border-box;
+  background: #f5f7fa; border-radius: 12rpx; font-size: 28rpx;
+}
+.form-picker {
+  height: 84rpx; line-height: 84rpx; padding: 0 24rpx; box-sizing: border-box;
+  background: #f5f7fa; border-radius: 12rpx; font-size: 28rpx; color: #303133;
+}
+.picker-arrow { float: right; color: #909399; }
+.form-textarea {
+  width: 100%; height: 180rpx; padding: 20rpx 24rpx; box-sizing: border-box;
+  background: #f5f7fa; border-radius: 12rpx; font-size: 28rpx;
+}
+.img-picker { display: flex; }
+.img-add, .img-preview {
+  width: 200rpx; height: 200rpx; border-radius: 12rpx;
+  background: #f5f7fa; border: 2rpx dashed #dcdfe6;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+}
+.add-icon { font-size: 60rpx; color: #c0c4cc; line-height: 1; }
+.add-text { font-size: 24rpx; color: #909399; margin-top: 12rpx; }
+.img-preview image { width: 100%; height: 100%; }
+.img-remove {
+  position: absolute; top: 0; right: 0; width: 44rpx; height: 44rpx;
+  background: rgba(0,0,0,.5); color: #fff; text-align: center; line-height: 44rpx; font-size: 26rpx;
+}
+.submit-btn { margin-top: 16rpx; width: 100%; }
+.hint { display: block; text-align: center; font-size: 22rpx; color: #c0c4cc; margin-top: 20rpx; }
+
+/* AI 识图按钮 */
+.ai-recognize-btn {
+  margin-top: 24rpx;
+  height: 80rpx;
+  border-radius: 40rpx;
+  background: linear-gradient(135deg, #409eff, #7b5cff);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  font-weight: 600;
+  box-shadow: 0 6rpx 20rpx rgba(64,120,240,.35);
+}
+.ai-recognize-btn.disabled {
+  background: #d6d9e0;
+  box-shadow: none;
+  color: #fff;
+}
+.ai-spark { font-size: 34rpx; margin-right: 12rpx; }
+.ai-recognize-hint {
+  display: block;
+  text-align: center;
+  font-size: 22rpx;
+  color: #a0a4ac;
+  margin-top: 14rpx;
+}

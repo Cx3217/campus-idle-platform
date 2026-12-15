@@ -1,0 +1,46 @@
+{
+  "pages": [
+    "pages/splash/splash",
+    "pages/index/index",
+    "pages/demand/demand",
+    "pages/publish/publish",
+    "pages/message/message",
+    "pages/my/my",
+    "pages/detail/detail",
+    "pages/chat/chat",
+    "pages/login/login",
+    "pages/register/register",
+    "pages/profile-edit/profile-edit",
+    "pages/collect/collect",
+    "pages/orders/orders",
+    "pages/goods-manage/goods-manage",
+    "pages/admin/admin",
+    "pages/admin-dashboard/admin-dashboard",
+    "pages/admin-users/admin-users",
+    "pages/admin-words/admin-words"
+  ],
+  "window": {
+    "navigationBarTitleText": "校闲小栈",
+    "navigationBarBackgroundColor": "#409EFF",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f5f7fa",
+    "backgroundTextStyle": "light",
+    "enablePullDownRefresh": false
+  },
+  "tabBar": {
+    "color": "#999999",
+    "selectedColor": "#409EFF",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      { "pagePath": "pages/index/index", "text": "首页", "iconPath": "images/tabbar/home.png", "selectedIconPath": "images/tabbar/home_on.png" },
+      { "pagePath": "pages/demand/demand", "text": "求购", "iconPath": "images/tabbar/demand.png", "selectedIconPath": "images/tabbar/demand_on.png" },
+      { "pagePath": "pages/publish/publish", "text": "发布", "iconPath": "images/tabbar/publish.png", "selectedIconPath": "images/tabbar/publish_on.png" },
+      { "pagePath": "pages/message/message", "text": "消息", "iconPath": "images/tabbar/message.png", "selectedIconPath": "images/tabbar/message_on.png" },
+      { "pagePath": "pages/my/my", "text": "我的", "iconPath": "images/tabbar/my.png", "selectedIconPath": "images/tabbar/my_on.png" }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

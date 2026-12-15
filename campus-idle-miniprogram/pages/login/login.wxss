@@ -1,0 +1,33 @@
+.page { min-height: 100vh; }
+.brand {
+  background: linear-gradient(135deg, #409EFF 0%, #6a5cff 55%, #8b5cf6 100%);
+  padding: 60rpx 36rpx 100rpx; border-radius: 0 0 48rpx 48rpx;
+  display: flex; flex-direction: column; align-items: center;
+}
+.logo {
+  width: 140rpx; height: 140rpx; border-radius: 36rpx;
+  background: rgba(255,255,255,.18); border: 2rpx solid rgba(255,255,255,.4);
+  display: flex; align-items: center; justify-content: center; font-size: 72rpx; margin-bottom: 24rpx;
+}
+.brand-title { color: #fff; font-size: 44rpx; font-weight: 700; letter-spacing: 4rpx; }
+.brand-slogan { color: rgba(255,255,255,.85); font-size: 26rpx; margin-top: 12rpx; }
+
+.form-card { margin-top: -40rpx; position: relative; z-index: 2; }
+.form-title { display: block; font-size: 34rpx; font-weight: 700; color: #303133; margin-bottom: 10rpx; text-align: center; }
+.form-desc { display: block; font-size: 24rpx; color: #909399; margin-bottom: 32rpx; text-align: center; }
+
+.register-row {
+  display: flex; align-items: center; justify-content: center;
+  margin-top: 28rpx; padding: 16rpx 0;
+  border-top: 1rpx solid #f0f0f0;
+}
+.register-text { font-size: 27rpx; color: #409EFF; }
+.register-arrow { font-size: 34rpx; color: #409EFF; margin-left: 8rpx; line-height: 1; }
+
+.form-item { margin-bottom: 26rpx; }
+.form-label { display: block; font-size: 27rpx; color: #303133; margin-bottom: 12rpx; }
+.form-input {
+  width: 100%; height: 86rpx; padding: 0 24rpx; box-sizing: border-box;
+  background: #f5f7fa; border-radius: 12rpx; font-size: 28rpx;
+}
+.submit-btn { width: 100%; margin-top: 12rpx; }

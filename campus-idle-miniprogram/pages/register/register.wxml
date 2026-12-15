@@ -1,0 +1,51 @@
+<view class="page">
+  <view class="brand">
+    <view class="logo">🛍️</view>
+    <text class="brand-title">校闲小栈</text>
+    <text class="brand-slogan">创建账号，开启淘物之旅</text>
+  </view>
+
+  <view class="card form-card">
+    <text class="form-title">注册账号</text>
+
+    <view class="avatar-section">
+      <view class="avatar-preview" style="background:{{avatarUrl ? '#fff' : avatarBg}}">
+        <image wx:if="{{avatarUrl}}" class="avatar-img" src="{{avatarUrl}}" mode="aspectFill" />
+        <text wx:else class="avatar-emoji">{{avatarEmoji}}</text>
+      </view>
+      <text class="avatar-tip">选择头像</text>
+    </view>
+
+    <view class="preset-row">
+      <view wx:for="{{presets}}" wx:key="emoji" class="preset-item {{!avatarUrl && avatarEmoji === item.emoji ? 'active' : ''}}"
+            style="background:{{item.bg}}" data-i="{{index}}" bindtap="choosePreset">{{item.emoji}}</view>
+      <view class="preset-item upload-btn" bindtap="uploadAvatar">＋</view>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">账号</text>
+      <input class="form-input" placeholder="2～20 位，用于登录" data-field="username" value="{{username}}" bindinput="onInput" />
+    </view>
+    <view class="form-item">
+      <text class="form-label">昵称</text>
+      <input class="form-input" placeholder="别人看到的名字" data-field="nickname" value="{{nickname}}" bindinput="onInput" />
+    </view>
+    <view class="form-item">
+      <text class="form-label">密码</text>
+      <input class="form-input" password placeholder="至少 6 位" data-field="password" value="{{password}}" bindinput="onInput" />
+    </view>
+    <view class="form-item">
+      <text class="form-label">确认密码</text>
+      <input class="form-input" password placeholder="再输一次密码" data-field="confirmPwd" value="{{confirmPwd}}" bindinput="onInput" />
+    </view>
+
+    <button class="btn-primary submit-btn" bindtap="doRegister">注 册</button>
+
+    <view class="login-row" bindtap="goLogin">
+      <text class="login-text">已有账号？去登录</text>
+    </view>
+  </view>
+</view>
+
+<!-- 全局AI助手 -->
+<AiAssistant />

@@ -1,0 +1,32 @@
+<view class="page">
+  <!-- 从商品详情进入时展示商品上下文 -->
+  <view class="goods-bar" wx:if="{{goodsTitle}}">
+    <image class="goods-thumb" src="{{goodsImg}}" wx:if="{{goodsImg}}" mode="aspectFill" />
+    <view class="goods-thumb placeholder" wx:else>📦</view>
+    <view class="goods-info">
+      <text class="goods-label">正在咨询</text>
+      <text class="goods-title">{{goodsTitle}}</text>
+    </view>
+  </view>
+
+  <scroll-view class="chat-body" scroll-y scroll-top="{{scrollTop}}" enhanced show-scrollbar="{{false}}">
+    <view class="chat-tip">以下是你和 {{otherName}} 的私信，仅双方可见</view>
+    <view class="msg-row {{item.from === 'me' ? 'mine' : ''}}" wx:for="{{messages}}" wx:key="id">
+      <view class="msg-avatar" wx:if="{{item.from !== 'me'}}">{{otherName.charAt(0)}}</view>
+      <view class="msg-wrap">
+        <view class="msg-bubble">{{item.text}}</view>
+        <text class="msg-time">{{item.time}}</text>
+      </view>
+      <view class="msg-avatar mine-avatar" wx:if="{{item.from === 'me'}}">{{myName.charAt(0)}}</view>
+    </view>
+    <view class="chat-empty" wx:if="{{!messages.length}}">还没有聊天记录，发句招呼开始对话吧～</view>
+  </scroll-view>
+
+  <view class="chat-input-bar">
+    <input class="chat-input" placeholder="说点什么..." value="{{inputText}}" bindinput="onInput" bindconfirm="send" confirm-type="send" />
+    <view class="send-btn" bindtap="send">发送</view>
+  </view>
+</view>
+
+<!-- 全局AI助手 -->
+<AiAssistant />

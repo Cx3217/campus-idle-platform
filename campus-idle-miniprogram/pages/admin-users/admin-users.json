@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "用户账户管理",
+  "usingComponents": {
+    "AiAssistant": "/components/AiAssistant/AiAssistant"
+  }
+}

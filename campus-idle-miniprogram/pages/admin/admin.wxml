@@ -1,0 +1,78 @@
+<view class="page">
+  <view class="header">
+    <view class="header-top">
+      <text class="admin-badge">管理员</text>
+      <text class="header-title">闲置商品管理</text>
+    </view>
+    <text class="header-sub">审核闲置 · 管理全部上架商品</text>
+  </view>
+
+  <!-- Tab 切换 -->
+  <view class="tabs">
+    <view class="tab {{tab === 'pending' ? 'active' : ''}}" data-tab="pending" bindtap="switchTab">
+      待审核 <text class="tab-badge" wx:if="{{pendingCount > 0}}">{{pendingCount}}</text>
+    </view>
+    <view class="tab {{tab === 'all' ? 'active' : ''}}" data-tab="all" bindtap="switchTab">
+      全部闲置 <text class="tab-badge">{{allCount}}</text>
+    </view>
+  </view>
+
+  <!-- 待审核列表 -->
+  <view class="review-list" wx:if="{{tab === 'pending' && list.length > 0}}">
+    <view class="review-card" wx:for="{{list}}" wx:key="id">
+      <view class="review-body" bindtap="goDetail" data-id="{{item.id}}">
+        <image class="review-img" src="{{item.imgUrl}}" mode="aspectFill" wx:if="{{item.imgUrl}}"></image>
+        <view class="review-placeholder" wx:else>📦</view>
+        <view class="review-info">
+          <text class="review-title">{{item.title}}</text>
+          <text class="review-price">¥{{item.price}}</text>
+          <text class="review-meta">{{item.category}} · {{item.quality || '成色不限'}}</text>
+          <text class="review-seller">发布人：{{item.sellerName}}</text>
+          <text class="review-time">{{item.createTime}}</text>
+        </view>
+      </view>
+      <view class="review-desc" wx:if="{{item.desc}}">{{item.desc}}</view>
+      <view class="review-actions">
+        <view class="btn-reject" bindtap="reject" data-id="{{item.id}}">驳回</view>
+        <view class="btn-approve" bindtap="approve" data-id="{{item.id}}">通过并上架</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty" wx:if="{{tab === 'pending' && list.length === 0}}">
+    <text class="empty-icon">✅</text>
+    <text class="empty-text">暂无待审核商品</text>
+    <text class="empty-sub">普通用户新发布的闲置会出现在这里</text>
+  </view>
+
+  <!-- 全部闲置列表 -->
+  <view class="review-list" wx:if="{{tab === 'all' && list.length > 0}}">
+    <view class="review-card" wx:for="{{list}}" wx:key="id">
+      <view class="review-body" bindtap="goDetail" data-id="{{item.id}}">
+        <image class="review-img" src="{{item.imgUrl}}" mode="aspectFill" wx:if="{{item.imgUrl}}"></image>
+        <view class="review-placeholder" wx:else>📦</view>
+        <view class="review-info">
+          <text class="review-title">{{item.title}}</text>
+          <text class="review-price">¥{{item.price}}</text>
+          <text class="review-meta">{{item.category}} · {{item.quality || '成色不限'}}</text>
+          <text class="review-seller">发布人：{{item.sellerName}}</text>
+        </view>
+        <text class="item-status status-{{item.status}}">{{item.status === 'pending' ? '待审核' : (item.status === 'rejected' ? '已驳回' : (item.status === 'offline' ? '已下架' : '已上架'))}}</text>
+      </view>
+      <view class="review-actions">
+        <view class="btn-secondary" bindtap="goDetail" data-id="{{item.id}}">查看详情</view>
+        <view class="btn-approve" wx:if="{{item.status === 'pending'}}" bindtap="approve" data-id="{{item.id}}">通过并上架</view>
+        <view class="btn-toggle {{item.status === 'offline' ? 'on' : ''}}" wx:else bindtap="toggleOffline" data-id="{{item.id}}" data-status="{{item.status}}">
+          {{item.status === 'offline' ? '重新上架' : '下架'}}
+        </view>
+        <view class="btn-delete" bindtap="deleteGoods" data-id="{{item.id}}">删除</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="tip-box">
+    <text class="tip-text">演示说明：所有管理操作保存在本机，同一台手机切换账号即可演示；朋友手机的数据不受影响。</text>
+  </view>
+</view>
+
+<AiAssistant />

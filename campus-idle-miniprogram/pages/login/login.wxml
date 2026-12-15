@@ -1,0 +1,30 @@
+<view class="page">
+  <view class="brand">
+    <view class="logo">🛍️</view>
+    <text class="brand-title">校闲小栈</text>
+    <text class="brand-slogan">好物不闲置 · 循环校园生活</text>
+  </view>
+
+  <view class="card form-card">
+    <text class="form-title">欢迎回来</text>
+    <text class="form-desc">登录后即可发布闲置、收藏求购、私信卖家</text>
+
+    <view class="form-item">
+      <text class="form-label">账号</text>
+      <input class="form-input" placeholder="请输入账号" data-field="username" value="{{username}}" bindinput="onInput" />
+    </view>
+    <view class="form-item">
+      <text class="form-label">密码</text>
+      <input class="form-input" password placeholder="请输入密码" data-field="password" value="{{password}}" bindinput="onInput" />
+    </view>
+    <button class="btn-primary submit-btn" bindtap="doLogin">登 录</button>
+
+    <view class="register-row" bindtap="goRegister">
+      <text class="register-text">还没有账号？立即注册</text>
+      <text class="register-arrow">›</text>
+    </view>
+  </view>
+</view>
+
+<!-- 全局AI助手 -->
+<AiAssistant />

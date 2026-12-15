@@ -1,0 +1,21 @@
+/* 底部预留，避免右下角 AI 悬浮球遮挡列表最后一条 */
+.page { min-height: 100vh; padding-bottom: 180rpx; }
+.header {
+  background: linear-gradient(135deg,#409eff,#7b5cff); padding: 40rpx 36rpx 50rpx;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.header-title { color: #fff; font-size: 38rpx; font-weight: 700; }
+.header-count { color: rgba(255,255,255,.85); font-size: 26rpx; }
+.goods-grid { display: flex; flex-wrap: wrap; padding: 20rpx 12rpx; }
+.goods-item {
+  width: calc(50% - 16rpx); margin: 8rpx; background: #fff;
+  border-radius: 20rpx; overflow: hidden; box-shadow: 0 4rpx 16rpx rgba(0,0,0,.04);
+}
+.goods-img { width: 100%; height: 320rpx; }
+.goods-info { padding: 20rpx; }
+.goods-title {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  font-size: 28rpx; color: #303133; line-height: 38rpx; min-height: 76rpx;
+}
+.goods-price { display: block; font-size: 34rpx; color: #f56c6c; font-weight: 700; margin-top: 12rpx; }
+.goods-seller { display: block; font-size: 22rpx; color: #a8abb2; margin-top: 8rpx; }

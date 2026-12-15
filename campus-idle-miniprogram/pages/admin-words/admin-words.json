@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "敏感词管理",
+  "usingComponents": {
+    "AiAssistant": "/components/AiAssistant/AiAssistant"
+  }
+}

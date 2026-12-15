@@ -1,0 +1,42 @@
+<view class="page">
+  <view class="header">
+    <text class="header-title">用户账户管理</text>
+    <text class="header-sub">共 {{users.length}} 个账户</text>
+  </view>
+
+  <view class="list">
+    <view class="user-card" wx:for="{{users}}" wx:key="id">
+      <view class="user-main">
+        <view class="avatar" style="background:{{item._bg}}">
+          <image wx:if="{{item._url}}" class="avatar-img" src="{{item._url}}" mode="aspectFill" />
+          <text wx:else>{{item._emoji}}</text>
+        </view>
+        <view class="user-info">
+          <view class="name-row">
+            <text class="nickname">{{item.nickname}}</text>
+            <text class="role-tag admin" wx:if="{{item.role === 2}}">管理员</text>
+            <text class="role-tag banned" wx:if="{{item.status === 0}}">已封禁</text>
+            <text class="me-tag" wx:if="{{item.id === meId}}">我</text>
+          </view>
+          <text class="account">账号：{{item.username}}</text>
+        </view>
+      </view>
+
+      <view class="actions" wx:if="{{item.id !== meId}}">
+        <button class="act-btn {{item.status === 0 ? 'green' : 'orange'}}" size="mini"
+                data-id="{{item.id}}" data-banned="{{item.status === 0}}" bindtap="toggleBan">
+          {{item.status === 0 ? '解封' : '封禁'}}
+        </button>
+        <button class="act-btn blue" size="mini"
+                data-id="{{item.id}}" data-role="{{item.role}}" bindtap="toggleRole">
+          {{item.role === 2 ? '取消管理' : '设为管理'}}
+        </button>
+        <button class="act-btn red" size="mini" data-id="{{item.id}}" bindtap="removeUser">删除</button>
+      </view>
+      <view class="self-tip" wx:else>当前登录账户，不可操作</view>
+    </view>
+  </view>
+</view>
+
+<!-- 全局AI助手 -->
+<AiAssistant />

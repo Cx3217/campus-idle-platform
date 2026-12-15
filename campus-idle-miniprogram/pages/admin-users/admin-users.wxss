@@ -1,0 +1,36 @@
+.page { min-height: 100vh; padding-bottom: 180rpx; }
+.header {
+  background: linear-gradient(135deg,#F56C6C,#ff8a4c);
+  padding: 44rpx 36rpx 56rpx; border-radius: 0 0 40rpx 40rpx;
+}
+.header-title { color: #fff; font-size: 36rpx; font-weight: 700; }
+.header-sub { color: rgba(255,255,255,.85); font-size: 24rpx; margin-top: 8rpx; display: block; }
+
+.list { padding: 20rpx 24rpx; }
+.user-card {
+  background: #fff; border-radius: 20rpx; padding: 24rpx;
+  margin-bottom: 20rpx; box-shadow: 0 4rpx 16rpx rgba(0,0,0,.04);
+}
+.user-main { display: flex; align-items: center; }
+.avatar {
+  width: 88rpx; height: 88rpx; border-radius: 50%; flex-shrink: 0;
+  color: #fff; font-size: 40rpx; text-align: center; line-height: 88rpx; overflow: hidden;
+}
+.avatar-img { width: 100%; height: 100%; }
+.user-info { margin-left: 20rpx; flex: 1; }
+.name-row { display: flex; align-items: center; flex-wrap: wrap; }
+.nickname { font-size: 30rpx; font-weight: 700; color: #303133; }
+.role-tag { font-size: 20rpx; padding: 2rpx 12rpx; border-radius: 8rpx; margin-left: 12rpx; }
+.role-tag.admin { color: #fff; background: #7B5CFF; }
+.role-tag.banned { color: #f56c6c; background: #fef0f0; }
+.me-tag { font-size: 20rpx; color: #409EFF; background: #ecf5ff; padding: 2rpx 12rpx; border-radius: 8rpx; margin-left: 12rpx; }
+.account { display: block; font-size: 24rpx; color: #909399; margin-top: 8rpx; }
+
+.actions { display: flex; margin-top: 20rpx; gap: 12rpx; }
+.act-btn { margin: 0; flex: 1; height: 60rpx; line-height: 60rpx; font-size: 24rpx; border-radius: 10rpx; padding: 0; }
+.act-btn.green { color: #67c23a; background: #f0f9eb; }
+.act-btn.orange { color: #e6a23c; background: #fdf6ec; }
+.act-btn.blue { color: #409eff; background: #ecf5ff; }
+.act-btn.red { color: #f56c6c; background: #fef0f0; }
+.act-btn::after { border: none; }
+.self-tip { margin-top: 16rpx; font-size: 22rpx; color: #c0c4cc; text-align: center; }

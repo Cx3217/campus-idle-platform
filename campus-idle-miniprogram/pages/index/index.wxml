@@ -1,0 +1,64 @@
+<view class="page">
+  <!-- 顶部 Hero -->
+  <view class="hero">
+    <view class="hero-content">
+      <text class="hero-title">校闲小栈 · 好物循环</text>
+      <text class="hero-sub">好物不闲置 · 循环校园生活</text>
+    </view>
+  </view>
+
+  <!-- 搜索栏 -->
+  <view class="search-bar">
+    <view class="search-box">
+      <text class="search-icon">🔍</text>
+      <input class="search-input" placeholder="搜索闲置好物" value="{{keyword}}" bindinput="onInput" bindconfirm="doSearch" confirm-type="search" />
+      <text class="search-clear" wx:if="{{keyword}}" bindtap="clearSearch">✕</text>
+    </view>
+    <view class="search-btn" bindtap="doSearch">搜索</view>
+  </view>
+
+  <!-- 分类筛选 -->
+  <scroll-view class="category-bar" scroll-x>
+    <view class="category-list">
+      <view wx:for="{{categories}}" wx:key="*this"
+            class="category-item {{currentCategory === item ? 'active' : ''}}"
+            data-name="{{item}}" bindtap="switchCategory">{{item}}</view>
+    </view>
+  </scroll-view>
+
+  <!-- 商品列表 -->
+  <view class="section-header">
+    <text class="section-title">{{keyword ? '搜索结果' : (currentCategory === '全部' ? '为你推荐' : currentCategory)}}</text>
+    <text class="section-count">共 {{goodsList.length}} 件</text>
+  </view>
+
+  <view class="goods-grid" wx:if="{{goodsList.length > 0}}">
+    <view class="goods-item" wx:for="{{goodsList}}" wx:key="id" data-id="{{item.id}}" bindtap="goDetail">
+      <view class="goods-img-wrap">
+        <image class="goods-img" src="{{item.imgUrl}}" mode="aspectFill" lazy-load></image>
+      </view>
+      <view class="goods-info">
+        <text class="goods-title">{{item.title}}</text>
+        <view class="goods-meta">
+          <text class="goods-price">¥{{item.price}}</text>
+          <text class="goods-bargain" wx:if="{{item.canBargain}}">可小刀</text>
+        </view>
+        <view class="goods-bottom">
+          <text class="goods-cat">{{item.category}}</text>
+          <text class="goods-quality">{{item.quality}}</text>
+        </view>
+        <text class="goods-seller">{{item.sellerName}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty" wx:else>
+    <text class="empty-icon">📦</text>
+    <text class="empty-text">没有找到相关商品</text>
+  </view>
+
+  <view class="footer-tip">— 已展示全部好物 —</view>
+</view>
+
+<!-- 全局AI助手 -->
+<AiAssistant />

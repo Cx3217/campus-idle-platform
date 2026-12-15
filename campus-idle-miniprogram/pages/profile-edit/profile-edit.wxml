@@ -1,0 +1,31 @@
+<view class="page">
+  <view class="header">
+    <text class="header-title">编辑资料</text>
+  </view>
+
+  <view class="card">
+    <view class="avatar-section">
+      <view class="avatar-preview" style="background:{{avatarUrl ? '#fff' : avatarBg}}">
+        <image wx:if="{{avatarUrl}}" class="avatar-img" src="{{avatarUrl}}" mode="aspectFill" />
+        <text wx:else class="avatar-emoji">{{avatarEmoji}}</text>
+      </view>
+      <text class="avatar-tip">点击下面图标选择头像</text>
+    </view>
+
+    <view class="preset-row">
+      <view wx:for="{{presets}}" wx:key="emoji" class="preset-item {{!avatarUrl && avatarEmoji === item.emoji ? 'active' : ''}}"
+            style="background:{{item.bg}}" data-i="{{index}}" bindtap="choosePreset">{{item.emoji}}</view>
+      <view class="preset-item upload-btn" bindtap="uploadAvatar">＋</view>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">昵称</text>
+      <input class="form-input" maxlength="20" value="{{nickname}}" bindinput="onNickname" placeholder="请输入昵称" />
+    </view>
+
+    <button class="btn-primary save-btn" bindtap="save">保存资料</button>
+  </view>
+</view>
+
+<!-- 全局AI助手 -->
+<AiAssistant />

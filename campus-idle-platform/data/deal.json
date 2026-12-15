@@ -1,0 +1,11 @@
+[
+  {
+    "id": 701,
+    "goodsId": 101,
+    "sellerId": 2,
+    "buyerId": 3,
+    "tradeAddress": "一校区 3 号宿舍楼",
+    "remark": "当面交易，已验货",
+    "createTime": "2026-11-25 17:20:00"
+  }
+]

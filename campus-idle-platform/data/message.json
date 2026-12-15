@@ -1,0 +1,31 @@
+[
+	{
+		"content":"你好，高数书我想要的，什么时候方便交易？",
+		"createTime":"2026-11-25 19:30:00",
+		"id":601,
+		"isRead":1,
+		"read":1,
+		"recvUserId":2,
+		"sendUserId":3,
+		"time":"2026-11-25 19:30:00"
+	},
+	{
+		"content":"你的机械键盘还在吗？",
+		"createTime":"2026-11-26 09:15:00",
+		"id":602,
+		"isRead":1,
+		"read":1,
+		"recvUserId":3,
+		"sendUserId":2,
+		"time":"2026-11-26 09:15:00"
+	},
+	{
+		"content":"同学你好，这个还在吗？",
+		"createTime":"2026-12-12 18:56:51.632",
+		"id":200005,
+		"isRead":0,
+		"read":0,
+		"recvUserId":3,
+		"sendUserId":2
+	}
+]

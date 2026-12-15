@@ -1,0 +1,25 @@
+/* 底部预留，避免右下角 AI 悬浮球遮挡列表最后一条 */
+.page { min-height: 100vh; padding-bottom: 180rpx; }
+.header {
+  background: linear-gradient(135deg,#409eff,#7b5cff); padding: 40rpx 36rpx 50rpx;
+  display: flex; flex-direction: column;
+}
+.header-title { color: #fff; font-size: 38rpx; font-weight: 700; }
+.header-sub { color: rgba(255,255,255,.85); font-size: 24rpx; margin-top: 10rpx; }
+.order-list { padding: 24rpx; margin-top: -20rpx; position: relative; z-index: 2; }
+.order-card {
+  background: #fff; border-radius: 20rpx; padding: 28rpx; margin-bottom: 20rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0,0,0,.04);
+}
+.order-head { display: flex; justify-content: space-between; padding-bottom: 20rpx; border-bottom: 1rpx solid #f0f0f0; }
+.order-no { font-size: 24rpx; color: #909399; }
+.order-status { font-size: 24rpx; color: #67c23a; }
+.order-body { display: flex; padding: 24rpx 0; }
+.order-img { width: 150rpx; height: 150rpx; border-radius: 12rpx; flex-shrink: 0; background: #f5f7fa; }
+.order-info { display: flex; flex-direction: column; margin-left: 24rpx; flex: 1; }
+.order-name { font-size: 30rpx; color: #303133; font-weight: 500; }
+.order-price { font-size: 34rpx; color: #f56c6c; font-weight: 700; margin-top: 10rpx; }
+.order-meta { font-size: 22rpx; color: #909399; margin-top: 10rpx; }
+.order-foot { display: flex; justify-content: space-between; padding-top: 20rpx; border-top: 1rpx solid #f0f0f0; }
+.order-time { font-size: 22rpx; color: #c0c4cc; }
+.order-addr { font-size: 22rpx; color: #c0c4cc; }

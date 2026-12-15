@@ -1,0 +1,21 @@
+<!-- 启动页：Logo 弹入 → 整页像 PPT 一样向上翻走 → 进入首页 -->
+<view class="splash {{leaving ? 'leaving' : ''}}" bindtap="skip">
+  <!-- 背景光晕 -->
+  <view class="glow glow-a"></view>
+  <view class="glow glow-b"></view>
+
+  <!-- 主体 -->
+  <view class="center">
+    <view class="logo-box">
+      <image class="logo" src="/images/logo.png" mode="widthFix" />
+    </view>
+    <view class="brand">校闲小栈</view>
+    <view class="slogan">校闲小栈，一键淘好物</view>
+  </view>
+
+  <!-- 底部 -->
+  <view class="footer">
+    <view class="dots"><view class="dot"></view><view class="dot"></view><view class="dot"></view></view>
+    <view class="tip">轻触跳过</view>
+  </view>
+</view>

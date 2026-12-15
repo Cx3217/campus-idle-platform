@@ -1,0 +1,30 @@
+[
+  {
+    "id": 301,
+    "title": "求购 二手 iPad",
+    "goodsName": "iPad",
+    "budget": "1000",
+    "hopeQuality": "9成新",
+    "remark": "主要用来看网课，内存 64G 以上即可",
+    "hopeTradeWay": "校内自提",
+    "hopeAddress": "一校区",
+    "contact": "13800001001",
+    "publisher": "C同学",
+    "auditStatus": 1,
+    "status": 0
+  },
+  {
+    "id": 302,
+    "title": "求购 考研政治资料",
+    "goodsName": "考研政治资料",
+    "budget": "50",
+    "hopeQuality": "8成新",
+    "remark": "2026 考研最新版，笔记少一点最好",
+    "hopeTradeWay": "校内配送",
+    "hopeAddress": "二校区",
+    "contact": "13800001002",
+    "publisher": "梁波",
+    "auditStatus": 1,
+    "status": 0
+  }
+]

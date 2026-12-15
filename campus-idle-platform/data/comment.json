@@ -1,0 +1,26 @@
+[
+  {
+    "content": "请问这本书还在吗？想当面看一下。",
+    "createTime": "2026-11-24 12:00:00",
+    "goodsId": 101,
+    "id": 501,
+    "userId": 3,
+    "userName": "梁波"
+  },
+  {
+    "content": "在的在的，晚上宿舍都在。",
+    "createTime": "2026-11-24 12:10:00",
+    "goodsId": 101,
+    "id": 502,
+    "userId": 2,
+    "userName": "C同学"
+  },
+  {
+    "content": "键盘手感怎么样？",
+    "createTime": "2026-11-25 08:00:00",
+    "goodsId": 102,
+    "id": 503,
+    "userId": 2,
+    "userName": "C同学"
+  }
+]

@@ -1,0 +1,34 @@
+<view class="page">
+  <view class="header">
+    <text class="header-title">消息</text>
+    <text class="header-sub">和卖家一对一私聊</text>
+  </view>
+
+  <view class="conv-list" wx:if="{{conversations.length > 0}}">
+    <view class="conv-item" wx:for="{{conversations}}" wx:key="userId"
+          data-id="{{item.userId}}" data-name="{{item.name}}" bindtap="goChat">
+      <view class="avatar" style="background:{{item.avatarBg}}">{{item.avatarText}}</view>
+      <view class="conv-content">
+        <view class="conv-top">
+          <text class="conv-name">{{item.name}}</text>
+          <text class="conv-time">{{item.time}}</text>
+        </view>
+        <view class="conv-bottom">
+          <text class="conv-msg">{{item.lastMessage}}</text>
+          <view class="unread-badge" wx:if="{{item.unread > 0}}">{{item.unread}}</view>
+        </view>
+      </view>
+      <view class="conv-arrow">›</view>
+    </view>
+  </view>
+
+  <view class="empty" wx:else>
+    <text class="empty-icon">💬</text>
+    <text class="empty-text">还没有私信，去商品页点「私信卖家」开始聊天吧</text>
+  </view>
+
+  <view class="tip">私信仅聊天双方可见</view>
+</view>
+
+<!-- 全局AI助手 -->
+<AiAssistant />

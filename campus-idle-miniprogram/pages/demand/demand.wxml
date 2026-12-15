@@ -1,0 +1,78 @@
+<view class="page">
+  <view class="hero">
+    <text class="hero-title">求购信息</text>
+    <text class="hero-sub">说你想要什么，同学来帮你</text>
+    <view class="hero-btn" bindtap="openPublish">＋ 发布求购</view>
+  </view>
+
+  <view class="section-header">
+    <text class="section-title">大家的求购</text>
+    <text class="section-count">共 {{demandList.length}} 条</text>
+  </view>
+
+  <view class="demand-list" wx:if="{{demandList.length > 0}}">
+    <view class="demand-card" wx:for="{{demandList}}" wx:key="id" bindtap="openDetail" data-id="{{item.id}}">
+      <view class="demand-head">
+        <view class="avatar">{{item.publisher.charAt(0)}}</view>
+        <view class="demand-author">
+          <text class="author-name">{{item.publisher}}</text>
+          <text class="demand-time">想要</text>
+        </view>
+        <view class="demand-price" wx:if="{{item.price}}">¥{{item.price}}</view>
+      </view>
+      <text class="demand-title">{{item.title}}</text>
+      <text class="demand-desc">{{item.desc}}</text>
+      <view class="demand-more">查看详情 →</view>
+    </view>
+  </view>
+
+  <view class="empty" wx:else>
+    <text class="empty-icon">📋</text>
+    <text class="empty-text">还没有求购信息</text>
+  </view>
+
+  <!-- 求购详情弹窗 -->
+  <view class="modal-mask" wx:if="{{showDetail}}" bindtap="closeDetail"></view>
+  <view class="modal detail-modal" wx:if="{{showDetail}}">
+    <view class="detail-head">
+      <view class="avatar">{{currentDemand.publisher.charAt(0)}}</view>
+      <view class="demand-author">
+        <text class="author-name">{{currentDemand.publisher}}</text>
+        <text class="demand-time">发布了求购</text>
+      </view>
+    </view>
+    <view class="detail-title">{{currentDemand.title}}</view>
+    <view class="detail-price" wx:if="{{currentDemand.price}}">预算 ¥{{currentDemand.price}}</view>
+    <view class="detail-label">详细说明</view>
+    <view class="detail-desc">{{currentDemand.desc || '发布人没有填写详细说明'}}</view>
+    <view class="modal-actions">
+      <view class="modal-btn cancel" bindtap="closeDetail">关闭</view>
+      <view class="modal-btn confirm" bindtap="contactPublisher">💬 联系TA</view>
+    </view>
+  </view>
+
+  <!-- 发布弹窗 -->
+  <view class="modal-mask" wx:if="{{showPublish}}" bindtap="closePublish"></view>
+  <view class="modal" wx:if="{{showPublish}}">
+    <view class="modal-title">发布求购</view>
+    <view class="form-item">
+      <text class="form-label">想要什么 <text class="required">*</text></text>
+      <input class="form-input" placeholder="例如：二手自行车" value="{{form.title}}" bindinput="onInput" data-field="title" />
+    </view>
+    <view class="form-item">
+      <text class="form-label">预算</text>
+      <input class="form-input" type="digit" placeholder="例如：100" value="{{form.price}}" bindinput="onInput" data-field="price" />
+    </view>
+    <view class="form-item">
+      <text class="form-label">详细说明</text>
+      <textarea class="form-textarea" placeholder="描述一下你想要的版本、成色等" value="{{form.desc}}" bindinput="onInput" data-field="desc"></textarea>
+    </view>
+    <view class="modal-actions">
+      <view class="modal-btn cancel" bindtap="closePublish">取消</view>
+      <view class="modal-btn confirm" bindtap="submit">发布</view>
+    </view>
+  </view>
+</view>
+
+<!-- 全局AI助手 -->
+<AiAssistant />

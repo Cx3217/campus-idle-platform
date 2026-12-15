@@ -1,0 +1,74 @@
+<view class="page">
+  <view class="hero">
+    <text class="hero-title">发布闲置</text>
+    <text class="hero-sub">让好物遇见下一个主人</text>
+  </view>
+
+  <view class="card form-card">
+    <!-- 图片选择 -->
+    <view class="form-item">
+      <text class="form-label">物品图片</text>
+      <view class="img-picker">
+        <view class="img-preview" wx:if="{{form.imgUrl}}">
+          <image src="{{form.imgUrl}}" mode="aspectFill"></image>
+          <text class="img-remove" bindtap="removeImage">✕</text>
+        </view>
+        <view class="img-add" wx:else bindtap="chooseImage">
+          <text class="add-icon">＋</text>
+          <text class="add-text">添加图片</text>
+        </view>
+      </view>
+      <!-- AI 识图按钮 -->
+      <view class="ai-recognize-btn {{!form.imgUrl || recognizing ? 'disabled' : ''}}" bindtap="aiRecognize">
+        <text class="ai-spark">{{recognizing ? '⏳' : '✨'}}</text>
+        <text>{{recognizing ? 'AI 识别中，请稍候...' : 'AI 一键识别填充'}}</text>
+      </view>
+      <text class="ai-recognize-hint">选中图片后点这里，自动填入名称、价格、成色等信息</text>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">物品名称 <text class="required">*</text></text>
+      <input class="form-input" placeholder="例如：高等数学教材" value="{{form.title}}" bindinput="onInput" data-field="title" />
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">价格 <text class="required">*</text></text>
+      <input class="form-input" type="digit" placeholder="0" value="{{form.price}}" bindinput="onInput" data-field="price" />
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">分类</text>
+      <picker mode="selector" range="{{categories}}" value="{{catIndex}}" bindchange="onCategoryChange">
+        <view class="form-picker">{{form.category || '请选择分类'}} <text class="picker-arrow">▾</text></view>
+      </picker>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">成色</text>
+      <picker mode="selector" range="{{qualities}}" value="{{qualityIndex}}" bindchange="onQualityChange">
+        <view class="form-picker">{{form.quality || '请选择成色'}} <text class="picker-arrow">▾</text></view>
+      </picker>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">交易方式</text>
+      <input class="form-input" placeholder="例如：校内自提" value="{{form.tradeWay}}" bindinput="onInput" data-field="tradeWay" />
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">交易地点</text>
+      <input class="form-input" placeholder="例如：一校区 3 号宿舍楼" value="{{form.address}}" bindinput="onInput" data-field="address" />
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">物品描述</text>
+      <textarea class="form-textarea" placeholder="介绍一下你的物品..." value="{{form.desc}}" bindinput="onInput" data-field="desc" maxlength="200"></textarea>
+    </view>
+
+    <button class="btn-primary submit-btn" bindtap="submit">发布闲置</button>
+    <text class="hint">演示版：发布的信息仅保存在本机，刷新后仍在</text>
+  </view>
+</view>
+
+<!-- 全局AI助手 -->
+<AiAssistant />

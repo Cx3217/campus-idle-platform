@@ -1,0 +1,45 @@
+.page { min-height: 100vh; }
+.brand {
+  background: linear-gradient(135deg, #409EFF 0%, #6a5cff 55%, #8b5cf6 100%);
+  padding: 48rpx 36rpx 90rpx; border-radius: 0 0 48rpx 48rpx;
+  display: flex; flex-direction: column; align-items: center;
+}
+.logo {
+  width: 120rpx; height: 120rpx; border-radius: 32rpx;
+  background: rgba(255,255,255,.18); border: 2rpx solid rgba(255,255,255,.4);
+  display: flex; align-items: center; justify-content: center; font-size: 60rpx; margin-bottom: 18rpx;
+}
+.brand-title { color: #fff; font-size: 40rpx; font-weight: 700; letter-spacing: 4rpx; }
+.brand-slogan { color: rgba(255,255,255,.85); font-size: 25rpx; margin-top: 10rpx; }
+
+.form-card { margin-top: -40rpx; position: relative; z-index: 2; }
+.form-title { display: block; font-size: 34rpx; font-weight: 700; color: #303133; margin-bottom: 28rpx; text-align: center; }
+
+.avatar-section { display: flex; flex-direction: column; align-items: center; margin-bottom: 22rpx; }
+.avatar-preview {
+  width: 130rpx; height: 130rpx; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 6rpx 20rpx rgba(0,0,0,.12); overflow: hidden;
+}
+.avatar-emoji { font-size: 64rpx; }
+.avatar-img { width: 100%; height: 100%; }
+.avatar-tip { font-size: 23rpx; color: #909399; margin-top: 12rpx; }
+
+.preset-row { display: flex; flex-wrap: wrap; justify-content: center; margin-bottom: 30rpx; }
+.preset-item {
+  width: 66rpx; height: 66rpx; border-radius: 50%; margin: 8rpx;
+  display: flex; align-items: center; justify-content: center; font-size: 34rpx;
+  border: 4rpx solid transparent;
+}
+.preset-item.active { border-color: #303133; }
+.upload-btn { background: #f0f2f5; color: #909399; font-size: 40rpx; }
+
+.form-item { margin-bottom: 22rpx; }
+.form-label { display: block; font-size: 27rpx; color: #303133; margin-bottom: 10rpx; }
+.form-input {
+  width: 100%; height: 82rpx; padding: 0 24rpx; box-sizing: border-box;
+  background: #f5f7fa; border-radius: 12rpx; font-size: 28rpx;
+}
+.submit-btn { width: 100%; margin-top: 16rpx; }
+.login-row { display: flex; justify-content: center; margin-top: 28rpx; padding: 8rpx; }
+.login-text { font-size: 26rpx; color: #409EFF; }

@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "求购信息",
+  "usingComponents": {
+    "AiAssistant": "/components/AiAssistant/AiAssistant"
+  }
+}

@@ -1,0 +1,50 @@
+<view class="page" wx:if="{{detail}}">
+  <!-- 图片 -->
+  <view class="img-box">
+    <image class="detail-img" src="{{detail.imgUrl}}" mode="aspectFill"></image>
+  </view>
+
+  <!-- 价格信息 -->
+  <view class="card info-card">
+    <view class="tags-line">
+      <text class="tag">{{detail.publishType}}</text>
+      <text class="tag tag-cat">{{detail.category}}</text>
+    </view>
+    <text class="title">{{detail.title}}</text>
+    <text class="price">¥{{detail.price}}</text>
+    <view class="info-list">
+      <view class="info-row"><text class="label">成色</text><text>{{detail.quality}}</text></view>
+      <view class="info-row"><text class="label">交易方式</text><text>{{detail.tradeWay}}</text></view>
+      <view class="info-row"><text class="label">交易地点</text><text>{{detail.address}}</text></view>
+      <view class="info-row"><text class="label">卖家</text><text>{{detail.sellerName}}</text></view>
+    </view>
+  </view>
+
+  <!-- 描述 -->
+  <view class="card">
+    <text class="section-title">📝 物品描述</text>
+    <text class="desc">{{detail.desc}}</text>
+  </view>
+
+  <!-- 底部操作栏 -->
+  <view class="bottom-bar">
+    <view class="bar-btn {{collected ? 'collected' : ''}}" bindtap="toggleCollect">
+      <text class="bar-icon">{{collected ? '★' : '☆'}}</text>
+      <text class="bar-text">{{collected ? '已收藏' : '收藏'}}</text>
+    </view>
+    <view class="bar-btn" bindtap="goChat">
+      <text class="bar-icon">💬</text>
+      <text class="bar-text">私信卖家</text>
+    </view>
+    <view class="bar-main" bindtap="goChat">我想要</view>
+  </view>
+  <view class="bottom-space"></view>
+</view>
+
+<view class="empty" wx:else>
+  <text class="empty-icon">🔍</text>
+  <text class="empty-text">没有找到这件商品</text>
+</view>
+
+<!-- 全局AI助手 -->
+<AiAssistant />

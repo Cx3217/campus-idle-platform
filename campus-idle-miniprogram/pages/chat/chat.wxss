@@ -1,0 +1,58 @@
+.page { display: flex; flex-direction: column; height: 100vh; background: #f5f7fa; }
+
+/* 商品上下文条 */
+.goods-bar {
+  display: flex; align-items: center; gap: 18rpx; padding: 16rpx 24rpx;
+  background: #fff; border-bottom: 1rpx solid #eef1f8;
+}
+.goods-thumb {
+  width: 84rpx; height: 84rpx; border-radius: 12rpx; flex-shrink: 0; background: #f0f2f8;
+}
+.goods-thumb.placeholder { display: flex; align-items: center; justify-content: center; font-size: 40rpx; }
+.goods-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.goods-label { font-size: 22rpx; color: #a0a4ac; }
+.goods-title {
+  font-size: 26rpx; color: #303133; font-weight: 600; margin-top: 6rpx;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.chat-body { flex: 1; height: 0; padding: 24rpx; box-sizing: border-box; }
+.chat-tip { text-align: center; font-size: 22rpx; color: #b0b4bd; margin-bottom: 24rpx; }
+.chat-empty { text-align: center; font-size: 26rpx; color: #c0c4cc; padding: 80rpx 0; }
+.msg-wrap { display: flex; flex-direction: column; max-width: 70%; margin: 0 18rpx; }
+.msg-wrap .msg-bubble { margin: 0; max-width: 100%; }
+.msg-time { font-size: 20rpx; color: #c0c4cc; margin-top: 8rpx; }
+.msg-row.mine .msg-time { text-align: right; }
+
+.msg-row { display: flex; align-items: flex-start; margin-bottom: 28rpx; }
+.msg-row.mine { flex-direction: row-reverse; }
+.msg-avatar {
+  width: 72rpx; height: 72rpx; border-radius: 50%; flex-shrink: 0;
+  background: linear-gradient(135deg,#409eff,#7b5cff); color: #fff;
+  font-size: 32rpx; text-align: center; line-height: 72rpx;
+}
+.mine-avatar { background: linear-gradient(135deg,#f56c6c,#ff9a44); }
+.msg-bubble {
+  max-width: 100%; padding: 20rpx 26rpx;
+  background: #fff; border-radius: 8rpx 24rpx 24rpx 24rpx;
+  font-size: 28rpx; color: #303133; line-height: 1.6;
+  box-shadow: 0 2rpx 8rpx rgba(0,0,0,.04);
+}
+.msg-row.mine .msg-bubble {
+  background: linear-gradient(135deg,#409eff,#7b5cff); color: #fff;
+  border-radius: 24rpx 8rpx 24rpx 24rpx;
+}
+
+.chat-input-bar {
+  display: flex; align-items: center; padding: 16rpx 20rpx;
+  background: #fff; border-top: 1rpx solid #f0f0f0;
+}
+.chat-input {
+  flex: 1; height: 76rpx; padding: 0 24rpx; box-sizing: border-box;
+  background: #f5f7fa; border-radius: 40rpx; font-size: 28rpx;
+}
+.send-btn {
+  margin-left: 16rpx; padding: 0 36rpx; height: 76rpx; line-height: 76rpx;
+  background: linear-gradient(135deg,#409eff,#7b5cff); color: #fff;
+  border-radius: 40rpx; font-size: 28rpx;
+}

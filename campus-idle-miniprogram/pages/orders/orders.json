@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "交易记录",
+  "usingComponents": {
+    "AiAssistant": "/components/AiAssistant/AiAssistant"
+  }
+}

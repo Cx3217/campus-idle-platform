@@ -1,0 +1,107 @@
+<view class="page">
+  <view class="header">
+    <view class="hero-icon">📊</view>
+    <text class="header-title">平台数据看板</text>
+    <text class="header-sub">校闲小栈 · 管理概览</text>
+  </view>
+
+  <!-- 核心指标 -->
+  <view class="stats-grid">
+    <view class="stat-box">
+      <text class="stat-num">{{stats.userCount}}</text>
+      <text class="stat-label">用户总数</text>
+    </view>
+    <view class="stat-box">
+      <text class="stat-num">{{stats.goodsCount}}</text>
+      <text class="stat-label">商品总数</text>
+    </view>
+    <view class="stat-box">
+      <text class="stat-num">{{stats.orderCount}}</text>
+      <text class="stat-label">订单总数</text>
+    </view>
+    <view class="stat-box warning">
+      <text class="stat-num">{{stats.pendingCount}}</text>
+      <text class="stat-label">待审核</text>
+    </view>
+  </view>
+
+  <!-- 审核状态环形图 + 审核率 -->
+  <view class="card">
+    <text class="section-title">审核状态分布</text>
+    <view class="donut-row">
+      <view class="donut" style="background: {{donutBg}}">
+        <view class="donut-inner">
+          <text class="donut-num">{{stats.goodsCount}}</text>
+          <text class="donut-cap">商品总数</text>
+        </view>
+      </view>
+      <view class="donut-legend">
+        <view class="legend-item" wx:for="{{audit}}" wx:key="name">
+          <view class="legend-dot" style="background:{{item.color}}"></view>
+          <text class="legend-name">{{item.name}}</text>
+          <text class="legend-val">{{item.value}}</text>
+        </view>
+      </view>
+    </view>
+    <view class="rate-bar">
+      <view class="rate-fill" style="width:{{stats.auditRate}}%"></view>
+    </view>
+    <view class="rate-label">审核完成率 {{stats.auditRate}}%</view>
+  </view>
+
+  <!-- 分类分布条形图 -->
+  <view class="card">
+    <text class="section-title">商品分类分布</text>
+    <view class="bar-item" wx:for="{{categories}}" wx:key="name">
+      <text class="bar-name">{{item.name}}</text>
+      <view class="bar-track"><view class="bar-fill" style="width:{{item.pct}}%;background:{{item.color}}"></view></view>
+      <text class="bar-val">{{item.value}}</text>
+    </view>
+    <view class="empty-hint" wx:if="{{!categories.length}}">暂无商品数据</view>
+  </view>
+
+  <!-- 价格区间柱状图 -->
+  <view class="card">
+    <text class="section-title">价格区间分布</text>
+    <view class="vchart">
+      <view class="vcol" wx:for="{{prices}}" wx:key="name">
+        <text class="vcol-num">{{item.value}}</text>
+        <view class="vcol-track"><view class="vcol-fill" style="height:{{item.h}}%;background:{{item.color}}"></view></view>
+        <text class="vcol-label">{{item.name}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 发布达人榜 -->
+  <view class="card">
+    <text class="section-title">发布达人榜</text>
+    <view class="rank-item" wx:for="{{sellers}}" wx:key="name">
+      <view class="rank-no no{{index + 1}}">{{index + 1}}</view>
+      <view class="rank-main">
+        <view class="rank-top"><text class="rank-name">{{item.name}}</text><text class="rank-val">{{item.value}} 件</text></view>
+        <view class="rank-track"><view class="rank-fill" style="width:{{item.pct}}%;background:{{item.color}}"></view></view>
+      </view>
+    </view>
+    <view class="empty-hint" wx:if="{{!sellers.length}}">暂无数据</view>
+  </view>
+
+  <!-- 快捷管理 -->
+  <view class="card quick-card">
+    <text class="section-title">快捷管理</text>
+    <view class="quick-item" bindtap="goAudit">
+      <text class="quick-icon">🛡️</text><text class="quick-text">前往商品审核</text><text class="quick-arrow">›</text>
+    </view>
+    <view class="quick-item" bindtap="goGoods">
+      <text class="quick-icon">📦</text><text class="quick-text">全部闲置商品</text><text class="quick-arrow">›</text>
+    </view>
+    <view class="quick-item" bindtap="goUsers">
+      <text class="quick-icon">👥</text><text class="quick-text">用户账户管理</text><text class="quick-arrow">›</text>
+    </view>
+    <view class="quick-item" bindtap="goWords">
+      <text class="quick-icon">🚫</text><text class="quick-text">敏感词管理</text><text class="quick-arrow">›</text>
+    </view>
+  </view>
+</view>
+
+<!-- 全局AI助手 -->
+<AiAssistant />

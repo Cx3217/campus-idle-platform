@@ -1,0 +1,35 @@
+.page { min-height: 100vh; }
+.header {
+  background: linear-gradient(135deg, #409EFF, #7B5CFF);
+  padding: 40rpx 36rpx 60rpx; border-radius: 0 0 36rpx 36rpx;
+  display: flex; flex-direction: column;
+}
+.header-title { color: #fff; font-size: 40rpx; font-weight: 700; }
+.header-sub { color: rgba(255,255,255,.85); font-size: 26rpx; margin-top: 10rpx; }
+
+.conv-list { padding: 24rpx; margin-top: -20rpx; position: relative; z-index: 2; }
+.conv-item {
+  display: flex; align-items: center; background: #fff; border-radius: 20rpx;
+  padding: 28rpx; margin-bottom: 16rpx; box-shadow: 0 4rpx 16rpx rgba(0,0,0,.04);
+}
+.avatar {
+  width: 92rpx; height: 92rpx; border-radius: 50%; flex-shrink: 0;
+  background: linear-gradient(135deg,#409eff,#7b5cff); color: #fff;
+  font-size: 40rpx; text-align: center; line-height: 92rpx;
+}
+.conv-content { flex: 1; margin-left: 24rpx; overflow: hidden; }
+.conv-top { display: flex; justify-content: space-between; align-items: center; }
+.conv-name { font-size: 30rpx; font-weight: 500; color: #303133; }
+.conv-time { font-size: 22rpx; color: #c0c4cc; flex-shrink: 0; margin-left: 16rpx; }
+.conv-bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 10rpx; }
+.conv-msg {
+  display: block; font-size: 26rpx; color: #909399;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1;
+}
+.unread-badge {
+  flex-shrink: 0; min-width: 34rpx; height: 34rpx; line-height: 34rpx; padding: 0 8rpx;
+  text-align: center; border-radius: 17rpx; background: #f56c6c; color: #fff;
+  font-size: 20rpx; margin-left: 12rpx;
+}
+.conv-arrow { font-size: 44rpx; color: #c0c4cc; margin-left: 12rpx; }
+.tip { text-align: center; font-size: 22rpx; color: #c0c4cc; padding: 30rpx 0 60rpx; }

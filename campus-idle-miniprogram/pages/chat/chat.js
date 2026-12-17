@@ -10,7 +10,9 @@ Page({
         inputText: '',
         goodsTitle: '',
         goodsImg: '',
-        scrollTop: 0
+        scrollTop: 0,
+        chatMode: '',
+        needLogin: false
     },
 
     onLoad(options) {
@@ -23,18 +25,41 @@ Page({
         wx.setNavigationBarTitle({ title: this.data.otherName })
     },
 
-    onShow() { this.loadMessages() },
+    onShow() {
+        this.loadMessages()
+        // 每 3 秒拉取一次，对方回复后无需退出页面即可看到（轮询静默，不弹登录窗）
+        this.stopPolling()
+        this.pollTimer = setInterval(() => {
+            const me = app.globalData.user
+            if (!me) return // 未登录不再反复弹窗
+            this.loadMessages(true)
+        }, 3000)
+    },
 
-    loadMessages() {
+    onHide() { this.stopPolling() },
+    onUnload() { this.stopPolling() },
+
+    stopPolling() {
+        if (this.pollTimer) { clearInterval(this.pollTimer); this.pollTimer = null }
+    },
+
+    loadMessages(silent) {
         const me = app.globalData.user
         if (!me) {
-            wx.showModal({
-                title: '登录后聊天',
-                content: '私信需要先登录账号，是否去登录？',
-                success: r => { if (r.confirm) wx.navigateTo({ url: '/pages/login/login' }) }
-            })
+            // 未登录：显示内联提示，不反复弹窗（轮询会在定时器里直接跳过）
+            this.setData({ needLogin: true, messages: [], chatMode: '' })
+            if (!silent && !this.loginPrompted) {
+                this.loginPrompted = true
+                wx.showModal({
+                    title: '登录后聊天',
+                    content: '私信需要先登录账号，是否去登录？',
+                    success: r => { if (r.confirm) wx.navigateTo({ url: '/pages/login/login' }) }
+                })
+            }
             return
         }
+        this.loginPrompted = false
+        this.setData({ needLogin: false })
         // 不能和自己私聊
         if (String(me.id) === String(this.data.otherId)) {
             wx.showToast({ title: '不能和自己聊天', icon: 'none' })
@@ -42,12 +67,16 @@ Page({
         }
         api.getChatMessages(this.data.otherId).then(res => {
             if (res.code === 200) {
+                const changed = res.data.length !== this.data.messages.length ||
+                    (res.data.length && this.data.messages.length &&
+                     res.data[res.data.length - 1].id !== this.data.messages[this.data.messages.length - 1].id)
                 this.setData({
                     messages: res.data,
                     myName: res.myName,
-                    otherName: this.data.otherName || res.otherName
+                    otherName: this.data.otherName || res.otherName,
+                    chatMode: res.source === 'cloud' ? '云端实时' : '本地'
                 })
-                this.scrollToBottom()
+                if (!silent || changed) this.scrollToBottom()
             }
         })
     },

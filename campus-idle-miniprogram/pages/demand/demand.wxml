@@ -23,6 +23,7 @@
       <text class="demand-title">{{item.title}}</text>
       <text class="demand-desc">{{item.desc}}</text>
       <view class="demand-more">查看详情 →</view>
+      <view class="mine-tag" wx:if="{{item.id.indexOf('local-') === 0}}">我发布的</view>
     </view>
   </view>
 
@@ -45,9 +46,28 @@
     <view class="detail-price" wx:if="{{currentDemand.price}}">预算 ¥{{currentDemand.price}}</view>
     <view class="detail-label">详细说明</view>
     <view class="detail-desc">{{currentDemand.desc || '发布人没有填写详细说明'}}</view>
-    <view class="modal-actions">
+    <view class="modal-actions" wx:if="{{isMine}}">
+      <view class="modal-btn cancel" bindtap="closeDetail">关闭</view>
+      <view class="modal-btn edit" bindtap="openEditPrice">改价</view>
+      <view class="modal-btn danger" bindtap="deleteDemand">删除</view>
+    </view>
+    <view class="modal-actions" wx:else>
       <view class="modal-btn cancel" bindtap="closeDetail">关闭</view>
       <view class="modal-btn confirm" bindtap="contactPublisher">💬 联系TA</view>
+    </view>
+  </view>
+
+  <!-- 改价弹窗 -->
+  <view class="modal-mask" wx:if="{{showEditPrice}}" bindtap="closeEditPrice"></view>
+  <view class="modal" wx:if="{{showEditPrice}}">
+    <view class="modal-title">修改求购价格</view>
+    <view class="form-item">
+      <text class="form-label">期望价格（元）</text>
+      <input class="form-input" type="digit" placeholder="输入期望价格" value="{{editPrice}}" bindinput="onPriceInput" />
+    </view>
+    <view class="modal-actions">
+      <view class="modal-btn cancel" bindtap="closeEditPrice">取消</view>
+      <view class="modal-btn confirm" bindtap="savePrice">保存</view>
     </view>
   </view>
 

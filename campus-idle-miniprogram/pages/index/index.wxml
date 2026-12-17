@@ -1,14 +1,29 @@
 <view class="page">
   <!-- 顶部 Hero -->
-  <view class="hero">
+  <view class="hero {{isAdmin ? 'hero-admin' : ''}}">
     <view class="hero-content">
       <text class="hero-title">校闲小栈 · 好物循环</text>
       <text class="hero-sub">好物不闲置 · 循环校园生活</text>
     </view>
   </view>
 
+  <!-- 管理员专属横幅（仅管理员可见，与普通用户明显区分） -->
+  <view class="admin-banner" wx:if="{{isAdmin}}" bindtap="goAdminDashboard">
+    <view class="admin-banner-left">
+      <text class="admin-banner-icon">🛡️</text>
+      <view class="admin-banner-text">
+        <text class="admin-banner-title">管理员工作台</text>
+        <text class="admin-banner-sub">数据看板 · 用户 · 敏感词管理</text>
+      </view>
+    </view>
+    <view class="admin-banner-actions">
+      <text class="admin-badge" catchtap="goAdmin">待审核 {{pendingCount}}</text>
+      <text class="admin-banner-arrow">›</text>
+    </view>
+  </view>
+
   <!-- 搜索栏 -->
-  <view class="search-bar">
+  <view class="search-bar {{isAdmin ? 'search-bar-normal' : ''}}">
     <view class="search-box">
       <text class="search-icon">🔍</text>
       <input class="search-input" placeholder="搜索闲置好物" value="{{keyword}}" bindinput="onInput" bindconfirm="doSearch" confirm-type="search" />

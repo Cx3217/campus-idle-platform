@@ -57,6 +57,27 @@ function sensitiveWords() { return readSet('sensitiveWords') }
 function writeSensitiveWords(arr) { writeSet('sensitiveWords', arr) }
 function deletedGoods() { return readSet('deletedGoods') }
 function writeDeletedGoods(arr) { writeSet('deletedGoods', arr) }
+// 改价覆盖表：本人改价后覆盖 mock / 本地商品原价，首页与详情统一读到新价
+function priceOverride() { return readObj('goodsPriceOverride') }
+function setPriceOverride(id, price) {
+    const m = priceOverride()
+    m[String(id)] = String(price)
+    writeSet('goodsPriceOverride', m)
+}
+/** 把价格覆盖应用到商品对象（不改原对象） */
+function applyPrice(g) {
+    const p = priceOverride()[String(g && g.id)]
+    return p != null ? Object.assign({}, g, { price: p }) : g
+}
+// 求购管理：改价覆盖 + 删除记录（管理员）
+function demandPriceOverride() { return readObj('demandPriceOverride') }
+function setDemandPriceOverride(id, price) {
+    const m = demandPriceOverride()
+    m[String(id)] = String(price)
+    writeSet('demandPriceOverride', m)
+}
+function deletedDemands() { return readSet('deletedDemands') }
+function writeDeletedDemands(arr) { writeSet('deletedDemands', arr) }
 
 // ===== 私聊（一对一会话）=====
 // 会话按「双方 id 组合」存储，与当前登录者无关，因此任意账号登录都能看到同一会话的完整对话。
@@ -67,6 +88,27 @@ function pairKey(a, b) {
 }
 function chatSessions() { return readObj('chatSessions') }
 function writeChatSessions(m) { writeSet('chatSessions', m) }
+
+// ===== 云端真实私聊 =====
+// 消息统一存云数据库（chat 云函数），所有账号共享同一份数据，跨设备可收发。
+// 云开发未就绪 / 云函数未部署时，自动降级到本地缓存，保证页面不报错。
+function chatUseCloud() {
+    return !!(app && app.globalData && app.globalData.cloudReady && wx.cloud)
+}
+function callChatCloud(action, payload) {
+    return new Promise((resolve, reject) => {
+        if (!chatUseCloud()) { reject(new Error('云开发未就绪')); return }
+        wx.cloud.callFunction({
+            name: 'chat',
+            data: Object.assign({ action: action }, payload || {})
+        }).then(res => {
+            const r = res && res.result
+            if (r && r.code === 200) { resolve(r); return }
+            reject(new Error((r && r.msg) || '云函数返回异常'))
+        }).catch(err => reject(err))
+    })
+}
+
 function shortTime(t) {
     if (!t) return ''
     const s = String(t)
@@ -148,6 +190,20 @@ function allLocalPublished() {
     const legacy = readSet('myPublished') || []
     legacy.forEach(g => { if (!all.some(x => String(x.id) === String(g.id))) all.push(g) })
     return all
+}
+
+/** 在所有用户的发布缓存中删除指定 id 的商品 */
+function removeLocalPublished(id) {
+    mock.users.forEach(u => {
+        const key = 'myPublished_' + u.id
+        const arr = readSet(key) || []
+        const next = arr.filter(g => String(g.id) !== String(id))
+        if (next.length !== arr.length) writeSet(key, next)
+    })
+    const lk = 'myPublished'
+    const la = readSet(lk) || []
+    const nextLegacy = la.filter(g => String(g.id) !== String(id))
+    if (nextLegacy.length !== la.length) writeSet(lk, nextLegacy)
 }
 
 /** 在所有用户的发布缓存中找到 id 并执行更新 */
@@ -324,7 +380,7 @@ const api = {
         if (category && category !== '全部') {
             list = list.filter(g => g.category === category)
         }
-        return Promise.resolve({ code: 200, data: list })
+        return Promise.resolve({ code: 200, data: list.map(applyPrice) })
     },
 
     /** 待审核商品列表（管理员用——横跨所有用户） */
@@ -350,7 +406,10 @@ const api = {
             const st = ov[String(g.id)] || g.status || 'approved'
             list.push(Object.assign({}, g, { _source: 'local', status: st }))
         })
-        return Promise.resolve({ code: 200, data: list })
+        // 关键修复：过滤掉已删除商品，否则管理员点删除后列表仍显示
+        const deleted = deletedGoods()
+        const filtered = list.filter(g => deleted.indexOf(String(g.id)) < 0)
+        return Promise.resolve({ code: 200, data: filtered.map(applyPrice) })
     },
 
     /** 管理员上架/下架任意商品 */
@@ -378,7 +437,32 @@ const api = {
         if (!g) {
             g = allLocalPublished().find(item => String(item.id) === String(id)) || null
         }
-        return Promise.resolve({ code: 200, data: g || null })
+        return Promise.resolve({ code: 200, data: g ? applyPrice(g) : null })
+    },
+
+    /** 本人改价：覆盖商品价格（首页/详情/我的发布统一生效） */
+    editMyGoodsPrice(id, price) {
+        const me = currentUser()
+        if (!me) return Promise.resolve({ code: 401, msg: '请先登录' })
+        const p = String(price == null ? '' : price).trim()
+        if (!p || isNaN(Number(p)) || Number(p) < 0) return Promise.resolve({ code: 400, msg: '请输入有效价格' })
+        setPriceOverride(id, p)
+        // 本地发布的商品同步改价
+        updateLocalPublished(id, g => { g.price = p })
+        return Promise.resolve({ code: 200, msg: '改价成功' })
+    },
+
+    /** 本人删除：从我的发布移除，并在全站下架 */
+    deleteMyGoods(id) {
+        const me = currentUser()
+        if (!me) return Promise.resolve({ code: 401, msg: '请先登录' })
+        // 本地发布的商品直接删除
+        removeLocalPublished(id)
+        // mock 商品通过在全站下架实现
+        const list = deletedGoods()
+        if (list.indexOf(String(id)) < 0) list.push(String(id))
+        writeDeletedGoods(list)
+        return Promise.resolve({ code: 200, msg: '删除成功' })
     },
 
     /** 分类列表 */
@@ -390,9 +474,34 @@ const api = {
         return Promise.resolve({ code: 200, data: ['全部'].concat(set) })
     },
 
-    /** 求购列表 */
+    /** 求购列表（应用管理员改价与删除） */
     getDemandList() {
-        return Promise.resolve({ code: 200, data: mock.demand.slice() })
+        const priceOv = demandPriceOverride()
+        const deleted = deletedDemands()
+        const list = mock.demand
+            .filter(d => deleted.indexOf(String(d.id)) < 0)
+            .map(d => priceOv[String(d.id)] != null
+                ? Object.assign({}, d, { price: priceOv[String(d.id)], expectPrice: priceOv[String(d.id)] })
+                : d)
+        return Promise.resolve({ code: 200, data: list })
+    },
+
+    /** 管理员：改求购价格 */
+    editDemandPrice(id, price) {
+        if (!isAdmin()) return Promise.resolve({ code: 403, msg: '无权限' })
+        const p = String(price == null ? '' : price).trim()
+        if (!p || isNaN(Number(p)) || Number(p) < 0) return Promise.resolve({ code: 400, msg: '请输入有效价格' })
+        setDemandPriceOverride(id, p)
+        return Promise.resolve({ code: 200, msg: '改价成功' })
+    },
+
+    /** 管理员：删除求购 */
+    deleteDemand(id) {
+        if (!isAdmin()) return Promise.resolve({ code: 403, msg: '无权限' })
+        const list = deletedDemands()
+        if (list.indexOf(String(id)) < 0) list.push(String(id))
+        writeDeletedDemands(list)
+        return Promise.resolve({ code: 200, msg: '删除成功' })
     },
 
     /** 登录：注册账户校验密码；内置演示账户任意密码；封禁账户禁止登录 */
@@ -571,7 +680,7 @@ const api = {
         const local = readUserSet('myPublished')
         const mockMine = mock.goods.filter(g =>
             g.sellerId === me.id || (me.nickname && g.sellerName === me.nickname))
-        return Promise.resolve({ code: 200, data: local.concat(mockMine) })
+        return Promise.resolve({ code: 200, data: local.concat(mockMine).map(applyPrice) })
     },
 
     /** 我发布的（含本地新发布）——兼容原调用 */
@@ -589,85 +698,82 @@ const api = {
         return Promise.resolve({ code: 200, data: mine, isAdmin: false })
     },
 
-    /** 会话列表：真实私聊，从会话存储中聚合出与"我"相关的会话 */
+    /** 会话列表：优先云端，未部署云函数时降级本地 */
     getConversations() {
         const me = currentUser()
         const myId = me ? String(me.id) : null
-        const sessions = ensureChatSeed()
-        const list = []
-        Object.keys(sessions).forEach(key => {
-            const msgs = sessions[key] || []
-            if (!msgs.length) return
-            const parts = key.split('_')
-            if (myId != null && parts.indexOf(myId) < 0) return // 只看与我相关的会话
-            const otherId = myId != null ? (parts[0] === myId ? parts[1] : parts[0]) : parts[parts.length - 1]
-            const other = allUsers().find(u => String(u.id) === String(otherId))
-            const name = other ? (other.nickname || other.username) : ('用户' + otherId)
-            const av = other ? parseAvatar(other.avatar, name) : null
-            const last = msgs[msgs.length - 1]
-            const unread = msgs.filter(m => String(m.toId) === String(myId) && !m.read).length
-            list.push({
-                userId: otherId,
-                name: name,
-                avatarText: av ? av.emoji : name.charAt(0),
-                avatarBg: av ? av.bg : '#409EFF',
-                lastMessage: last.text,
-                time: shortTime(last.time),
-                unread: unread,
-                _ts: last.time || ''
-            })
-        })
-        list.sort((a, b) => String(b._ts).localeCompare(String(a._ts)))
-        list.forEach(x => { delete x._ts })
-        return Promise.resolve({ code: 200, data: list })
+        // 云端：从云数据库聚合我的会话
+        if (myId && chatUseCloud()) {
+            return callChatCloud('conversations', { myId: myId }).then(res => {
+                const list = (res.data || []).map(c => {
+                    const otherId = String(c.userId)
+                    const other = allUsers().find(u => String(u.id) === otherId)
+                    const name = other ? (other.nickname || other.username) : ('用户' + otherId)
+                    const av = other ? parseAvatar(other.avatar, name) : null
+                    return {
+                        userId: otherId,
+                        name: name,
+                        avatarText: av ? av.emoji : name.charAt(0),
+                        avatarBg: av ? av.bg : '#409EFF',
+                        lastMessage: c.lastMessage,
+                        time: shortTime(c.time),
+                        unread: c.unread || 0
+                    }
+                })
+                return { code: 200, data: list, source: 'cloud' }
+            }).catch(() => localConversations())
+        }
+        return localConversations()
     },
 
-    /** 聊天记录：读取"我 ↔ otherId"会话的真实消息，并把对方发来的标为已读 */
+    /** 聊天记录：优先云端，未部署云函数时降级本地 */
     getChatMessages(otherId) {
         const me = currentUser()
         const myId = me ? String(me.id) : ''
-        const sessions = ensureChatSeed()
-        const key = pairKey(myId, otherId)
-        let msgs = (sessions[key] || []).slice()
-        // 标记已读
-        let changed = false
-        msgs.forEach(m => { if (String(m.toId) === String(myId) && !m.read) { m.read = true; changed = true } })
-        if (changed) { sessions[key] = msgs; writeChatSessions(sessions) }
         const other = allUsers().find(u => String(u.id) === String(otherId))
         const otherName = other ? (other.nickname || other.username) : '卖家'
-        return Promise.resolve({
-            code: 200,
-            data: msgs.map(m => ({
-                id: m.id,
-                from: String(m.fromId) === String(myId) ? 'me' : 'other',
-                text: m.text,
-                time: shortTime(m.time)
-            })),
-            myName: me ? (me.nickname || me.username || '我') : '我',
-            otherName: otherName
-        })
+        if (myId && chatUseCloud()) {
+            return callChatCloud('list', { myId: myId, otherId: String(otherId) }).then(res => {
+                const msgs = res.data || []
+                return {
+                    code: 200,
+                    data: msgs.map(m => ({
+                        id: m.id,
+                        from: String(m.fromId) === String(myId) ? 'me' : 'other',
+                        text: m.text,
+                        time: shortTime(m.time)
+                    })),
+                    myName: me ? (me.nickname || me.username || '我') : '我',
+                    otherName: otherName,
+                    source: 'cloud'
+                }
+            }).catch(() => localChatMessages(otherId, myId, otherName))
+        }
+        return localChatMessages(otherId, myId, otherName)
     },
 
-    /** 发送私信：写入"我 ↔ otherId"会话（真实持久化，对方登录即可看到） */
+    /** 发送私信：优先写云数据库（对方立刻可见），未部署云函数时降级本地 */
     sendChatMessage(otherId, text) {
         const me = currentUser()
         if (!me) return Promise.resolve({ code: 401, msg: '请先登录' })
         const content = String(text || '').trim()
         if (!content) return Promise.resolve({ code: 500, msg: '内容不能为空' })
-        const sessions = ensureChatSeed()
-        const key = pairKey(me.id, otherId)
-        if (!sessions[key]) sessions[key] = []
-        const id = 'm' + Date.now() + Math.floor(Math.random() * 1000)
-        sessions[key].push({
-            id: id,
-            fromId: String(me.id),
-            toId: String(otherId),
-            text: content,
-            time: formatNow(),
-            read: false
-        })
-        writeChatSessions(sessions)
-        return Promise.resolve({ code: 200, msg: '已发送', data: { id: id } })
+        if (String(me.id) === String(otherId)) return Promise.resolve({ code: 500, msg: '不能和自己聊天' })
+
+        if (chatUseCloud()) {
+            return callChatCloud('send', {
+                fromId: String(me.id),
+                toId: String(otherId),
+                text: content,
+                time: formatNow()
+            }).then(res => ({
+                code: 200,
+                msg: '已发送',
+                data: { id: res.data && res.data.id },
+                source: 'cloud'
+            })).catch(() => localSendChatMessage(otherId, content, me))
+        }
+        return localSendChatMessage(otherId, content, me)
     },
 
     /** 发布商品（按用户隔离存储，新发布先进待审核） */
@@ -716,7 +822,108 @@ const api = {
             code: 200,
             data: local.concat(res.data)
         }))
+    },
+
+    /** 本人发布的求购改价：只改 myDemand_<uid> 里自己那条 */
+    editMyDemandPrice(id, price) {
+        const me = currentUser()
+        if (!me) return Promise.resolve({ code: 401, msg: '请先登录' })
+        const p = String(price == null ? '' : price).trim()
+        if (!p || isNaN(Number(p)) || Number(p) < 0) return Promise.resolve({ code: 400, msg: '请输入有效价格' })
+        const list = readUserSet('myDemand')
+        let hit = false
+        list.forEach(d => { if (String(d.id) === String(id)) { d.price = p; d.expectPrice = p; hit = true } })
+        if (!hit) return Promise.resolve({ code: 403, msg: '只能修改自己发布的求购' })
+        writeUserSet('myDemand', list)
+        return Promise.resolve({ code: 200, msg: '改价成功' })
+    },
+
+    /** 本人发布的求购删除：只删 myDemand_<uid> 里自己那条 */
+    deleteMyDemand(id) {
+        const me = currentUser()
+        if (!me) return Promise.resolve({ code: 401, msg: '请先登录' })
+        const list = readUserSet('myDemand')
+        const next = list.filter(d => String(d.id) !== String(id))
+        if (next.length === list.length) return Promise.resolve({ code: 403, msg: '只能删除自己发布的求购' })
+        writeUserSet('myDemand', next)
+        return Promise.resolve({ code: 200, msg: '删除成功' })
     }
+}
+
+// ===== 本地降级实现（云函数未部署时使用，逻辑与改造前一致）=====
+function localSendChatMessage(otherId, content, me) {
+    const sessions = ensureChatSeed()
+    const key = pairKey(me.id, otherId)
+    if (!sessions[key]) sessions[key] = []
+    const id = 'm' + Date.now() + Math.floor(Math.random() * 1000)
+    sessions[key].push({
+        id: id,
+        fromId: String(me.id),
+        toId: String(otherId),
+        text: content,
+        time: formatNow(),
+        read: false
+    })
+    writeChatSessions(sessions)
+    return Promise.resolve({ code: 200, msg: '已发送(本地)', data: { id: id }, source: 'local' })
+}
+
+function localChatMessages(otherId, myId, otherName) {
+    const sessions = ensureChatSeed()
+    const key = pairKey(myId, otherId)
+    let msgs = (sessions[key] || []).slice()
+    let changed = false
+    msgs.forEach(m => { if (String(m.toId) === String(myId) && !m.read) { m.read = true; changed = true } })
+    if (changed) { sessions[key] = msgs; writeChatSessions(sessions) }
+    const me = currentUser()
+    return Promise.resolve({
+        code: 200,
+        source: 'local',
+        data: msgs.map(m => ({
+            id: m.id,
+            from: String(m.fromId) === String(myId) ? 'me' : 'other',
+            text: m.text,
+            time: shortTime(m.time)
+        })),
+        myName: me ? (me.nickname || me.username || '我') : '我',
+        otherName: otherName || '卖家'
+    })
+}
+
+function localConversations() {
+    const me = currentUser()
+    const myId = me ? String(me.id) : null
+    const sessions = ensureChatSeed()
+    const list = []
+    Object.keys(sessions).forEach(key => {
+        const msgs = sessions[key] || []
+        if (!msgs.length) return
+        const parts = key.split('_')
+        if (myId != null && parts.indexOf(myId) < 0) return
+        const otherId = myId != null ? (parts[0] === myId ? parts[1] : parts[0]) : parts[parts.length - 1]
+        const other = allUsers().find(u => String(u.id) === String(otherId))
+        const name = other ? (other.nickname || other.username) : ('用户' + otherId)
+        const av = other ? parseAvatar(other.avatar, name) : null
+        const last = msgs[msgs.length - 1]
+        const unread = msgs.filter(m => String(m.toId) === String(myId) && !m.read).length
+        list.push({
+            userId: otherId,
+            name: name,
+            avatarText: av ? av.emoji : name.charAt(0),
+            avatarBg: av ? av.bg : '#409EFF',
+            lastMessage: last.text,
+            time: shortTime(last.time),
+            unread: unread
+        })
+    })
+    list.sort((a, b) => {
+        const ka = Object.keys(sessions).find(k => k.indexOf(myId) >= 0 && k.split('_').indexOf(a.userId) >= 0) || ''
+        const kb = Object.keys(sessions).find(k => k.indexOf(myId) >= 0 && k.split('_').indexOf(b.userId) >= 0) || ''
+        const ta = (sessions[ka] || []).slice(-1)[0]
+        const tb = (sessions[kb] || []).slice(-1)[0]
+        return String((tb && tb.time) || '').localeCompare(String((ta && ta.time) || ''))
+    })
+    return Promise.resolve({ code: 200, data: list, source: 'local' })
 }
 
 function formatNow() {

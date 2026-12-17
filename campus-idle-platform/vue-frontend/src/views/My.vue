@@ -155,7 +155,7 @@ export default {
         { label: '我发布的', value: 0, path: '/myGoods' },
         { label: '我的收藏', value: 0, path: '/collect' },
         { label: '交易订单', value: 0, path: '/order' },
-        { label: '我的求购', value: 0, path: '/demand' }
+        { label: '我的求购', value: 0, path: '/demand?mine=1' }
       ]
     }
   },
@@ -207,7 +207,7 @@ export default {
         { icon: '📦', label: '我发布的', desc: '管理闲置', color: '#f3ecff', path: '/myGoods' },
         { icon: '❤️', label: '我的收藏', desc: '', color: '#ffecef', path: '/collect' },
         { icon: '📝', label: '交易订单', desc: '', color: '#e8f7f8', path: '/order' },
-        { icon: '🙋', label: '我的求购', desc: '', color: '#fff4e5', path: '/demand' },
+        { icon: '🙋', label: '我的求购', desc: '', color: '#fff4e5', path: '/demand?mine=1' },
         { icon: '💬', label: '消息中心', desc: '', color: '#eef0ff', path: '/message' },
         { icon: '🚪', label: '退出登录', desc: '', color: '#f4f4f5', key: 'logout' }
       ]

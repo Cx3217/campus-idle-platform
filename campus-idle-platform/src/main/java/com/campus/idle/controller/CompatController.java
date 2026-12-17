@@ -312,6 +312,10 @@ public class CompatController {
             publisher = currentUserName(session);
         }
         d.setPublisher(publisher);
+        // 记录发布人ID：前端传当前登录用户id，未传则从 session 取
+        Long publisherId = longOf(body.get("publisherId"));
+        if (publisherId == null) publisherId = currentUserId(session);
+        d.setPublisherId(publisherId);
         demandService.add(d);
         return ok("发布求购成功");
     }
@@ -475,8 +479,9 @@ public class CompatController {
     /* ==================== 以图搜图 ==================== */
 
     @PostMapping("/api/ai/image-search")
-    public Result<List<Goods>> imageSearch(@RequestParam("img") MultipartFile file) {
+    public Result<Map<String, Object>> imageSearch(@RequestParam("img") MultipartFile file) {
         List<Goods> onSale = publicGoods();
+        Map<String, Object> res = new HashMap<>();
         try {
             byte[] bytes = file.getBytes();
             String mime = file.getContentType() == null ? "image/jpeg" : file.getContentType();
@@ -488,19 +493,82 @@ public class CompatController {
                     "识别图片中的物品，只返回物品名称和类别的简短关键词，不要解释。"));
             MultiModalMessage msg = MultiModalMessage.builder()
                     .role(Role.USER.getValue()).content(content).build();
+            // 修复：原模型 qwen-vl-plus 在本业务空间不存在(model not exist)，导致每次都抛异常降级。
+            // 改用与 /api/ai/recognize 一致、已验证可用的 qwen3-vl-plus。
             MultiModalConversationParam param = MultiModalConversationParam.builder()
-                    .apiKey(dashscopeApiKey).model("qwen-vl-plus")
+                    .apiKey(dashscopeApiKey).model("qwen3-vl-plus")
                     .messages(Collections.singletonList(msg)).build();
             MultiModalConversationResult r = new MultiModalConversation().call(param);
             String text = r.getOutput().getChoices().get(0).getMessage().getContent().toString();
 
-            List<Goods> matched = onSale.stream().filter(g -> matches(text, g)).collect(Collectors.toList());
-            return Result.success(matched.isEmpty() ? onSale : matched);
+            // 按相关度打分排序，只返回命中的商品；无命中则降级返回全部在售商品
+            List<Map.Entry<Goods, Integer>> scored = new ArrayList<>();
+            for (Goods g : onSale) {
+                int score = relevanceScore(text, g);
+                if (score > 0) scored.add(new AbstractMap.SimpleEntry<>(g, score));
+            }
+            scored.sort((a, b) -> b.getValue().compareTo(a.getValue()));
+            List<Goods> matched = new ArrayList<>();
+            for (Map.Entry<Goods, Integer> e : scored) matched.add(e.getKey());
+
+            boolean degraded = matched.isEmpty();
+            res.put("data", degraded ? onSale : matched);
+            res.put("keyword", extractKeyword(text));
+            res.put("degraded", degraded);
+            return Result.success(res);
         } catch (Exception e) {
             // AI 不可用时降级：返回全部在售商品，保证页面可用
-            return Result.success(onSale);
+            e.printStackTrace();
+            res.put("data", onSale);
+            res.put("keyword", "");
+            res.put("degraded", true);
+            return Result.success(res);
         }
     }
+
+    /** 从 AI 返回内容里提取可读关键词，用于前端展示 */
+    private String extractKeyword(String text) {
+        if (text == null) return "";
+        String s = text.replaceAll("[\\[\\]{}\"']", " ").replaceAll("\\s+", " ").trim();
+        return s.length() > 120 ? s.substring(0, 120) : s;
+    }
+
+    /**
+     * 以图搜图相关度评分。
+     * 修复原 matches() 方向写反的缺陷：原来判断「AI 简短文本是否包含完整商品标题」，
+     * 几乎不可能命中。改为把 AI 识别文本按标点/换行切成词，再统计每个商品字段命中了多少词。
+     */
+    private int relevanceScore(String text, Goods g) {
+        if (text == null || g == null) return 0;
+        List<String> tokens = tokenize(text);
+        if (tokens.isEmpty()) return 0;
+        String field = String.join(" ",
+                nz(g.getTitle()), nz(g.getName()), nz(g.getCategory()),
+                nz(g.getPublishType()), nz(g.getTags()), nz(g.getTag()),
+                nz(g.getDescription()), nz(g.getDesc())).toLowerCase();
+        int score = 0;
+        for (String token : tokens) {
+            String t = token.toLowerCase();
+            if (t.length() < 2) continue;
+            if (field.contains(t)) {
+                score += t.length() >= 3 ? 3 : 2;
+            }
+        }
+        return score;
+    }
+
+    /** 按非中文/字母数字的字符切词，保留中英文数字组合 */
+    private List<String> tokenize(String text) {
+        List<String> out = new ArrayList<>();
+        String[] parts = text.split("[^\\p{L}\\p{N}]+");
+        for (String p : parts) {
+            String q = p.trim();
+            if (q.length() >= 2) out.add(q);
+        }
+        return out;
+    }
+
+    private String nz(String s) { return s == null ? "" : s; }
 
     /* ==================== AI 智能助手 ==================== */
 

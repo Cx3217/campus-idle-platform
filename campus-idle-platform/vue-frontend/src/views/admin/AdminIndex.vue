@@ -219,6 +219,9 @@
               <div class="quick-btn q2" @click="$router.push('/admin/goodsManage')">
                 <span class="q-icon">📦</span><span>商品管理</span>
               </div>
+              <div class="quick-btn q2" @click="$router.push('/admin/demandManage')">
+                <span class="q-icon">🙋</span><span>求购管理</span>
+              </div>
               <div class="quick-btn q3" @click="$router.push('/admin/userManage')">
                 <span class="q-icon">👥</span><span>用户管理</span>
               </div>

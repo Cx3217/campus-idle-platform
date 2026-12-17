@@ -124,3 +124,26 @@
 .goods-seller { display: block; font-size: 22rpx; color: #a8abb2; margin-top: 12rpx; }
 
 .footer-tip { text-align: center; color: #c0c4cc; font-size: 24rpx; padding: 40rpx 0; }
+
+/* 管理员专属横幅 */
+.admin-banner {
+  margin: 24rpx 24rpx 0; padding: 24rpx 28rpx; border-radius: 20rpx;
+  background: linear-gradient(135deg, #303133, #409eff); color: #fff;
+  display: flex; align-items: center; justify-content: space-between;
+  box-shadow: 0 6rpx 20rpx rgba(64,158,255,.25);
+}
+.admin-banner-left { display: flex; align-items: center; gap: 20rpx; }
+.admin-banner-icon { font-size: 52rpx; }
+.admin-banner-text { display: flex; flex-direction: column; }
+.admin-banner-title { font-size: 30rpx; font-weight: 700; }
+.admin-banner-sub { font-size: 22rpx; color: rgba(255,255,255,.8); margin-top: 6rpx; }
+.admin-banner-actions { display: flex; align-items: center; gap: 12rpx; }
+.admin-badge {
+  font-size: 22rpx; padding: 8rpx 18rpx; border-radius: 24rpx;
+  background: rgba(255,255,255,.22); border: 1rpx solid rgba(255,255,255,.5);
+}
+.admin-banner-arrow { font-size: 44rpx; color: rgba(255,255,255,.85); }
+
+/* 管理员模式：Hero 下方有横幅，搜索栏恢复正常位置，避免 -48rpx 负边距压到横幅 */
+.hero.hero-admin { padding-bottom: 40rpx; }
+.search-bar.search-bar-normal { margin-top: 24rpx; }

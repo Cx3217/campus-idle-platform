@@ -21,7 +21,10 @@
                 </p>
                 <p class="goods-time" v-if="item.createTime">{{ item.createTime }}</p>
                 <p class="goods-reason" v-if="item.auditStatus === 2 && item.reason">驳回原因：{{ item.reason }}</p>
-                <el-button size="mini" type="danger" style="margin-top:10px" @click="del(item.id)">删除</el-button>
+                <div class="goods-actions">
+                  <el-button size="mini" type="primary" plain @click="openEditPrice(item)">改价</el-button>
+                  <el-button size="mini" type="danger" @click="del(item.id)">删除</el-button>
+                </div>
               </div>
             </el-card>
           </el-col>
@@ -29,6 +32,20 @@
 
         <el-empty v-else description="你还没有发布任何闲置，快去发布一件吧"></el-empty>
       </el-card>
+
+      <!-- 改价弹窗 -->
+      <el-dialog title="修改价格" :visible.sync="priceDialog" width="400px" :close-on-click-modal="false">
+        <div v-if="editingGoods">
+          <p style="color:#909399;margin:0 0 12px">商品：{{ editingGoods.title }}</p>
+          <el-input v-model="newPrice" placeholder="输入新价格（元）" type="number" min="0">
+            <template slot="prepend">¥</template>
+          </el-input>
+        </div>
+        <span slot="footer">
+          <el-button @click="priceDialog = false">取消</el-button>
+          <el-button type="primary" @click="savePrice">确定</el-button>
+        </span>
+      </el-dialog>
     </div>
   </div>
 </template>
@@ -40,7 +57,10 @@ export default {
   components: { NavBar },
   data() {
     return {
-      goodsList: []
+      goodsList: [],
+      priceDialog: false,
+      editingGoods: null,
+      newPrice: ''
     }
   },
   mounted() {
@@ -84,6 +104,29 @@ export default {
       if (s === 2) return 'info'
       return ''
     },
+    openEditPrice(item) {
+      this.editingGoods = item
+      this.newPrice = String(item.price == null ? '' : item.price).replace(/[^\d.]/g, '')
+      this.priceDialog = true
+    },
+    savePrice() {
+      const price = String(this.newPrice || '').trim()
+      if (!price || isNaN(Number(price)) || Number(price) < 0) {
+        this.$message.warning('请输入有效的价格')
+        return
+      }
+      this.$axios.post('/api/goods/updatePrice', null, {
+        params: { id: this.editingGoods.id, price: price }
+      }).then(res => {
+        if (res.data && res.data.code === 200) {
+          this.$message.success('改价成功')
+          this.priceDialog = false
+          this.loadMyGoods()
+        } else {
+          this.$message.error((res.data && res.data.msg) || '改价失败')
+        }
+      }).catch(() => this.$message.error('改价失败'))
+    },
     del(id) {
       this.$confirm('确定删除这件闲置吗？').then(() => {
         this.$axios.delete('/api/goods/delete/' + id).then(() => {
@@ -110,4 +153,5 @@ export default {
 .goods-meta { margin: 0 0 6px; }
 .goods-time { color: #999; font-size: 12px; margin: 0; }
 .goods-reason { color: #f56c6c; font-size: 12px; margin: 6px 0 0; }
+.goods-actions { display: flex; gap: 8px; margin-top: 10px; }
 </style>

@@ -18,12 +18,29 @@
         <text class="goods-time">{{item.createTime}}</text>
       </view>
       <view class="goods-status status-{{item.status || 'approved'}}">{{item.status === 'pending' ? '待审核' : (item.status === 'rejected' ? '未通过' : '已上架')}}</view>
+      <view class="goods-ops">
+        <view class="op-btn edit" catchtap="editPrice" data-id="{{item.id}}" data-title="{{item.title}}" data-price="{{item.price}}">改价</view>
+        <view class="op-btn del" catchtap="removeGoods" data-id="{{item.id}}">删除</view>
+      </view>
     </view>
   </view>
 
   <view class="empty" wx:else>
     <text class="empty-icon">📦</text>
     <text class="empty-text">还没有发布闲置</text>
+  </view>
+
+  <!-- 改价弹窗 -->
+  <view class="mask" wx:if="{{showPriceModal}}" bindtap="closePriceModal">
+    <view class="modal" catchtap="noop">
+      <view class="modal-title">修改价格</view>
+      <view class="modal-goods">{{editTitle}}</view>
+      <input class="modal-input" type="digit" placeholder="输入新价格（元）" value="{{editPrice}}" bindinput="onPriceInput" />
+      <view class="modal-actions">
+        <view class="modal-btn cancel" bindtap="closePriceModal">取消</view>
+        <view class="modal-btn confirm" bindtap="savePrice">确定</view>
+      </view>
+    </view>
   </view>
 </view>
 

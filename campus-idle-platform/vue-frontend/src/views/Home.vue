@@ -13,6 +13,7 @@
           <div class="hero-actions">
             <el-button type="primary" icon="el-icon-plus" @click="$router.push('/publish')">发布闲置</el-button>
             <el-button icon="el-icon-search" @click="focusSearch">找一找</el-button>
+            <el-button type="success" icon="el-icon-camera" @click="openImageSearch">以图搜图</el-button>
           </div>
         </div>
         <div class="hero-deco">
@@ -92,6 +93,62 @@
         </div>
       </template>
     </div>
+
+    <!-- ===== 以图搜图弹窗（首页直接用，无需跳转页面） ===== -->
+    <el-dialog
+      title="📷 以图搜闲置"
+      :visible.sync="imageSearchVisible"
+      width="640px"
+      center
+      :close-on-click-modal="false"
+    >
+      <p class="is-tip">上传一张物品照片，AI 识别后帮你找出相似闲置</p>
+      <div class="is-upload-row">
+        <el-upload
+          action=""
+          :auto-upload="false"
+          :file-list="imageFileList"
+          :on-change="handleImageChange"
+          :limit="1"
+          list-type="picture"
+          accept="image/*"
+        >
+          <el-button size="small" icon="el-icon-picture-outline">选择图片</el-button>
+        </el-upload>
+        <el-button
+          type="primary"
+          icon="el-icon-search"
+          :loading="imageSearchLoading"
+          :disabled="imageFileList.length===0"
+          @click="searchByImage"
+        >开始搜图</el-button>
+      </div>
+
+      <div v-if="imageKeyword" class="is-keyword">
+        <span class="is-kw-label">识别结果：</span><span>{{ imageKeyword }}</span>
+      </div>
+      <div v-if="imageResultList.length>0" class="is-result-head">
+        找到 <b>{{ imageResultList.length }}</b> 件相关闲置
+        <span v-if="imageDegraded" class="is-degraded">（AI 暂不可用，已展示全部在售商品）</span>
+      </div>
+
+      <div class="is-result-grid" v-if="imageResultList.length>0">
+        <div
+          class="is-goods-card"
+          v-for="g in imageResultList"
+          :key="g.id"
+          @click="goGoodsDetail(g.id)"
+        >
+          <div class="is-thumb">
+            <img v-if="g.imgUrl" :src="imgSrc(g.imgUrl)" @error="onImgErr($event)">
+            <div v-else class="is-no-img">暂无图片</div>
+          </div>
+          <h4>{{ g.title || g.name }}</h4>
+          <p class="is-price">¥{{ g.price }}</p>
+        </div>
+      </div>
+      <el-empty v-else-if="imageSearched" description="没有找到相似闲置，换个角度试试" :image-size="90"></el-empty>
+    </el-dialog>
   </div>
 </template>
 
@@ -109,6 +166,14 @@ export default {
       searchCategory: '',
       allGoods: [],
       refreshTimer: null,
+      // 以图搜图弹窗状态
+      imageSearchVisible: false,
+      imageFileList: [],
+      imageSearchLoading: false,
+      imageSearched: false,
+      imageResultList: [],
+      imageKeyword: '',
+      imageDegraded: false,
       categories: [
         { key: 'all', label: '全部闲置', emoji: '🏠' },
         { key: '图书', label: '图书教材', emoji: '📚' },
@@ -196,6 +261,62 @@ export default {
       this.$refs.searchInput && this.$refs.searchInput.focus()
       const bar = this.$el.querySelector('.search-bar')
       if (bar) bar.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    },
+    /* ===== 以图搜图（首页弹窗内完成） ===== */
+    openImageSearch() {
+      this.imageFileList = []
+      this.imageResultList = []
+      this.imageKeyword = ''
+      this.imageSearched = false
+      this.imageDegraded = false
+      this.imageSearchVisible = true
+    },
+    handleImageChange(file) {
+      this.imageFileList = [file]
+      this.imageResultList = []
+      this.imageKeyword = ''
+      this.imageSearched = false
+    },
+    imgSrc(url) {
+      if (!url) return ''
+      if (/^https?:\/\//i.test(url) || url.indexOf('data:') === 0) return url
+      return 'http://localhost:8080' + (url.startsWith('/') ? url : '/' + url)
+    },
+    onImgErr(e) {
+      e.target.style.display = 'none'
+    },
+    goGoodsDetail(id) {
+      this.imageSearchVisible = false
+      this.$router.push('/goodsDetail/' + id)
+    },
+    searchByImage() {
+      if (this.imageFileList.length === 0) {
+        this.$message.warning('请先选择一张图片')
+        return
+      }
+      this.imageSearchLoading = true
+      this.imageSearched = false
+      const formData = new FormData()
+      formData.append('img', this.imageFileList[0].raw)
+      this.$axios.post('/api/ai/image-search', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      }).then(res => {
+        this.imageSearched = true
+        if (res.data && res.data.code === 200) {
+          const payload = res.data.data || {}
+          this.imageResultList = Array.isArray(payload.data) ? payload.data
+            : (Array.isArray(res.data.data) ? res.data.data : [])
+          this.imageKeyword = payload.keyword || ''
+          this.imageDegraded = !!payload.degraded
+        } else {
+          this.$message.error((res.data && res.data.msg) || '搜图失败')
+        }
+      }).catch(() => {
+        this.imageSearched = true
+        this.$message.error('以图搜图服务异常，请确认后端已启动')
+      }).finally(() => {
+        this.imageSearchLoading = false
+      })
     }
   }
 }
@@ -268,6 +389,35 @@ export default {
 .empty-state { grid-column: 1 / -1; text-align: center; padding: 40px 0; color: #909399; }
 .empty-state.small { padding: 24px 0; }
 .empty-icon { font-size: 46px; margin-bottom: 10px; }
+
+/* 以图搜图弹窗 */
+.is-tip { margin: 0 0 16px; color: #909399; font-size: 14px; }
+.is-upload-row { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.is-keyword {
+  margin-top: 16px; padding: 10px 14px; background: #f0f7ff;
+  border-left: 3px solid #409eff; border-radius: 4px; font-size: 13px; color: #606266;
+}
+.is-kw-label { color: #409eff; font-weight: 600; }
+.is-result-head { margin-top: 16px; color: #606266; font-size: 14px; }
+.is-result-head b { color: #f56c6c; font-size: 16px; }
+.is-degraded { color: #e6a23c; font-size: 12px; margin-left: 8px; }
+.is-result-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, 130px); gap: 12px;
+  margin-top: 12px; max-height: 360px; overflow-y: auto;
+}
+.is-goods-card {
+  border: 1px solid #ebeef5; border-radius: 8px; padding: 8px;
+  cursor: pointer; background: #fff; transition: box-shadow .2s;
+}
+.is-goods-card:hover { box-shadow: 0 4px 14px rgba(0,0,0,.12); }
+.is-thumb { width: 100%; height: 96px; border-radius: 5px; overflow: hidden; background: #f5f7fa; }
+.is-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.is-no-img { display: flex; align-items: center; justify-content: center; height: 100%; color: #c0c4cc; font-size: 12px; }
+.is-goods-card h4 {
+  margin: 8px 0 4px; font-size: 13px; color: #303133;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.is-price { color: #f56c6c; font-weight: bold; font-size: 14px; margin: 0; }
 
 @media (max-width: 980px) {
   .goods-container { grid-template-columns: repeat(2, 1fr); }

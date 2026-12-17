@@ -11,7 +11,6 @@ import Collect from '../views/Collect.vue'
 import Order from '../views/Order.vue'
 import GoodsDetail from '../views/GoodsDetail.vue'
 import Message from '../views/Message.vue'
-import ImageSearch from '../views/ImageSearch.vue'
 import BookZone from '../views/BookZone.vue'
 import RentZone from '../views/RentZone.vue'
 import GraduateZone from '../views/GraduateZone.vue'
@@ -20,6 +19,7 @@ import ExchangeZone from '../views/ExchangeZone.vue'
 import AdminIndex from '../views/admin/AdminIndex.vue'
 import AdminAudit from '../views/admin/AdminAudit.vue'
 import AdminGoodsManage from '../views/admin/AdminGoodsManage.vue'
+import AdminDemandManage from '../views/admin/AdminDemandManage.vue'
 import AdminIllegalWord from '../views/admin/AdminIllegalWord.vue'
 import AdminUserManage from '../views/admin/AdminUserManage.vue'
 
@@ -82,11 +82,6 @@ const routes = [
     component: Message
   },
   {
-    path: '/imageSearch',
-    name: 'ImageSearch',
-    component: ImageSearch
-  },
-  {
     path: '/bookZone',
     name: 'BookZone',
     component: BookZone
@@ -123,6 +118,11 @@ const routes = [
     path: '/admin/goodsManage',
     name: 'AdminGoodsManage',
     component: AdminGoodsManage
+  },
+  {
+    path: '/admin/demandManage',
+    name: 'AdminDemandManage',
+    component: AdminDemandManage
   },
   {
     path: '/admin/illegalWord',

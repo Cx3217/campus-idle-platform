@@ -6,7 +6,9 @@ Page({
         categories: ['全部'],
         currentCategory: '全部',
         keyword: '',
-        searchedKeyword: ''
+        searchedKeyword: '',
+        isAdmin: false,
+        pendingCount: 0
     },
 
     onLoad() {
@@ -17,6 +19,24 @@ Page({
     onShow() {
         // 从发布页返回时刷新，让新发布商品出现
         this.loadGoods()
+        this.checkAdmin()
+    },
+
+    checkAdmin() {
+        const app = getApp()
+        const me = app.globalData.user
+        const isAdmin = !!(me && me.role === 2)
+        this.setData({ isAdmin: isAdmin })
+        if (isAdmin) {
+            api.getPendingGoods().then(res => this.setData({ pendingCount: (res.data || []).length }))
+        }
+    },
+
+    goAdmin() {
+        wx.navigateTo({ url: '/pages/admin/admin?tab=pending' })
+    },
+    goAdminDashboard() {
+        wx.navigateTo({ url: '/pages/admin-dashboard/admin-dashboard' })
     },
 
     onPullDownRefresh() {

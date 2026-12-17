@@ -6,6 +6,8 @@ public class Demand {
     private String content;
     private String expectPrice;
     private String publisher;
+    /** 发布人用户ID：私聊定位对方、本人改价/删除鉴权用 */
+    private Long publisherId;
     /* 前端表单字段：price / desc，与后端 expectPrice / content 兼容 */
     private String price;
     private String desc;
@@ -22,6 +24,8 @@ public class Demand {
     public void setExpectPrice(String expectPrice) { this.expectPrice = expectPrice; }
     public String getPublisher() { return publisher; }
     public void setPublisher(String publisher) { this.publisher = publisher; }
+    public Long getPublisherId() { return publisherId; }
+    public void setPublisherId(Long publisherId) { this.publisherId = publisherId; }
     public String getPrice() { return price != null ? price : expectPrice; }
     public void setPrice(String price) { this.price = price; }
     public String getDesc() { return desc != null ? desc : content; }

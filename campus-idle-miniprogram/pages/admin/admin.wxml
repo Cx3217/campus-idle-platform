@@ -15,6 +15,9 @@
     <view class="tab {{tab === 'all' ? 'active' : ''}}" data-tab="all" bindtap="switchTab">
       全部闲置 <text class="tab-badge">{{allCount}}</text>
     </view>
+    <view class="tab {{tab === 'demand' ? 'active' : ''}}" data-tab="demand" bindtap="switchTab">
+      求购管理 <text class="tab-badge">{{demandList.length}}</text>
+    </view>
   </view>
 
   <!-- 待审核列表 -->
@@ -66,6 +69,42 @@
           {{item.status === 'offline' ? '重新上架' : '下架'}}
         </view>
         <view class="btn-delete" bindtap="deleteGoods" data-id="{{item.id}}">删除</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 求购管理列表 -->
+  <view class="review-list" wx:if="{{tab === 'demand' && demandList.length > 0}}">
+    <view class="review-card" wx:for="{{demandList}}" wx:key="id">
+      <view class="review-body">
+        <view class="review-info">
+          <text class="review-title">{{item.title || item.goodsName}}</text>
+          <text class="review-price">¥{{item.price || item.expectPrice || item.budget || '面议'}}</text>
+          <text class="review-seller">发布人：{{item.publisher || '匿名'}}</text>
+          <text class="review-meta" wx:if="{{item.hopeQuality}}">成色要求：{{item.hopeQuality}}</text>
+        </view>
+      </view>
+      <view class="review-actions">
+        <view class="btn-secondary" bindtap="editDemandPrice" data-id="{{item.id}}" data-title="{{item.title || item.goodsName}}" data-price="{{item.price || item.expectPrice || item.budget}}">改价</view>
+        <view class="btn-delete" bindtap="deleteDemand" data-id="{{item.id}}">删除</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty" wx:if="{{tab === 'demand' && demandList.length === 0}}">
+    <text class="empty-icon">🙋</text>
+    <text class="empty-text">暂无求购信息</text>
+  </view>
+
+  <!-- 求购改价弹窗 -->
+  <view class="mask" wx:if="{{showPriceModal}}" bindtap="closePriceModal">
+    <view class="modal" catchtap="noop">
+      <view class="modal-title">修改求购价格</view>
+      <view class="modal-goods">{{editDemandTitle}}</view>
+      <input class="modal-input" type="digit" placeholder="输入期望价格（元）" value="{{editDemandPrice}}" bindinput="onDemandPriceInput" />
+      <view class="modal-actions">
+        <view class="modal-btn cancel" bindtap="closePriceModal">取消</view>
+        <view class="modal-btn confirm" bindtap="saveDemandPrice">确定</view>
       </view>
     </view>
   </view>

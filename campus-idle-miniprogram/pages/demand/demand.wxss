@@ -17,8 +17,13 @@
 
 .demand-list { padding: 0 24rpx; }
 .demand-card {
+  position: relative;
   background: #fff; border-radius: 20rpx; padding: 28rpx; margin-bottom: 20rpx;
   box-shadow: 0 4rpx 16rpx rgba(0,0,0,.04);
+}
+.mine-tag {
+  position: absolute; top: 0; right: 0; background: #f56c6c; color: #fff;
+  font-size: 20rpx; padding: 4rpx 16rpx; border-radius: 0 20rpx 0 16rpx;
 }
 .demand-head { display: flex; align-items: center; }
 .avatar {
@@ -67,3 +72,5 @@
 .modal-btn { flex: 1; height: 80rpx; line-height: 80rpx; text-align: center; border-radius: 44rpx; font-size: 28rpx; }
 .modal-btn.cancel { background: #f5f7fa; color: #606266; }
 .modal-btn.confirm { background: linear-gradient(135deg,#f56c6c,#ff9a44); color: #fff; }
+.modal-btn.edit { background: #409eff; color: #fff; }
+.modal-btn.danger { background: #f56c6c; color: #fff; }

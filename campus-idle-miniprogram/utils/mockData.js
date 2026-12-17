@@ -4,7 +4,7 @@ module.exports = {
     {
       "id": 101,
       "title": "高等数学教材 同济第八版",
-      "price": "35",
+      "price": "25",
       "imgUrl": "/images/goods/101.jpg",
       "category": "图书",
       "quality": "9成新",
@@ -21,7 +21,7 @@ module.exports = {
     {
       "id": 102,
       "title": "机械键盘 樱桃轴",
-      "price": "120",
+      "price": "80",
       "imgUrl": "/images/goods/102.jpg",
       "category": "数码",
       "quality": "95新",
@@ -38,7 +38,7 @@ module.exports = {
     {
       "id": 103,
       "title": "毕业季整租单间 近北门",
-      "price": "800",
+      "price": "450",
       "imgUrl": "/images/goods/103.jpg",
       "category": "租房",
       "quality": "全新",
@@ -55,7 +55,7 @@ module.exports = {
     {
       "id": 104,
       "title": "毕业闲置 折叠自行车",
-      "price": "180",
+      "price": "120",
       "imgUrl": "/images/goods/104.jpg",
       "category": "毕业",
       "quality": "8成新",

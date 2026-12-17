@@ -2,6 +2,7 @@
   <view class="header">
     <text class="header-title">消息</text>
     <text class="header-sub">和卖家一对一私聊</text>
+    <text class="mode-tag">{{chatMode || '连接中'}}</text>
   </view>
 
   <view class="conv-list" wx:if="{{conversations.length > 0}}">

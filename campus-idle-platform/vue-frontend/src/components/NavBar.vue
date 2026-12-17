@@ -12,6 +12,7 @@
         <router-link to="/admin/index" class="nav-item" active-class="active">后台首页</router-link>
         <router-link to="/admin/audit" class="nav-item" active-class="active">物品审核</router-link>
         <router-link to="/admin/goodsManage" class="nav-item" active-class="active">商品管理</router-link>
+        <router-link to="/admin/demandManage" class="nav-item" active-class="active">求购管理</router-link>
         <router-link to="/admin/userManage" class="nav-item" active-class="active">用户管理</router-link>
         <router-link to="/admin/illegalWord" class="nav-item" active-class="active">违禁词库</router-link>
       </template>

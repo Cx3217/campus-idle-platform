@@ -10,7 +10,7 @@
   </view>
 
   <scroll-view class="chat-body" scroll-y scroll-top="{{scrollTop}}" enhanced show-scrollbar="{{false}}">
-    <view class="chat-tip">以下是你和 {{otherName}} 的私信，仅双方可见</view>
+    <view class="chat-tip">以下是你和 {{otherName}} 的私信，仅双方可见{{chatMode ? ' · ' + chatMode : ''}}</view>
     <view class="msg-row {{item.from === 'me' ? 'mine' : ''}}" wx:for="{{messages}}" wx:key="id">
       <view class="msg-avatar" wx:if="{{item.from !== 'me'}}">{{otherName.charAt(0)}}</view>
       <view class="msg-wrap">
@@ -19,7 +19,11 @@
       </view>
       <view class="msg-avatar mine-avatar" wx:if="{{item.from === 'me'}}">{{myName.charAt(0)}}</view>
     </view>
-    <view class="chat-empty" wx:if="{{!messages.length}}">还没有聊天记录，发句招呼开始对话吧～</view>
+    <view class="chat-empty login-hint" wx:if="{{needLogin}}">
+      <text>🔒 登录后即可私聊</text>
+      <text class="login-hint-sub">请在「我的」页面登录账号后再来聊天</text>
+    </view>
+    <view class="chat-empty" wx:elif="{{!messages.length}}">还没有聊天记录，发句招呼开始对话吧～</view>
   </scroll-view>
 
   <view class="chat-input-bar">

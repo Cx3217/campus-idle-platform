@@ -32,3 +32,26 @@
 }
 .goods-status.status-pending { color: #e6a23c; background: #fdf6ec; }
 .goods-status.status-rejected { color: #f56c6c; background: #fef0f0; }
+.goods-ops { display: flex; gap: 16rpx; margin-top: 14rpx; }
+.op-btn { font-size: 22rpx; padding: 8rpx 24rpx; border-radius: 24rpx; }
+.op-btn.edit { color: #409eff; background: #ecf5ff; border: 1rpx solid #b3d8ff; }
+.op-btn.del { color: #f56c6c; background: #fef0f0; border: 1rpx solid #fbc4c4; }
+
+/* 改价弹窗 */
+.mask {
+  position: fixed; inset: 0; background: rgba(0,0,0,.45);
+  display: flex; align-items: center; justify-content: center; z-index: 999;
+}
+.modal {
+  width: 600rpx; background: #fff; border-radius: 24rpx; padding: 40rpx;
+}
+.modal-title { font-size: 34rpx; font-weight: 700; color: #303133; text-align: center; }
+.modal-goods { font-size: 26rpx; color: #909399; text-align: center; margin: 16rpx 0 30rpx; }
+.modal-input {
+  width: 100%; height: 80rpx; border: 1rpx solid #dcdfe6; border-radius: 12rpx;
+  padding: 0 24rpx; font-size: 30rpx; box-sizing: border-box;
+}
+.modal-actions { display: flex; gap: 20rpx; margin-top: 36rpx; }
+.modal-btn { flex: 1; height: 76rpx; line-height: 76rpx; text-align: center; border-radius: 12rpx; font-size: 28rpx; }
+.modal-btn.cancel { color: #606266; background: #f4f4f5; }
+.modal-btn.confirm { color: #fff; background: #409eff; }
